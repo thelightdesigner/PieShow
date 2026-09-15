@@ -1,0 +1,150 @@
+{
+    "timestamp": 1789441981.9483817,
+    "devices": [
+        {
+            "id": "eb056e65e0834adfa6ygj0",
+            "ip": "192.168.1.130",
+            "active": 2,
+            "encrypt": true,
+            "productKey": "keytg5kq8gvkv9dh",
+            "name": "Smart Bulb",
+            "key": "5]_T=XZ~|@3s<pWb",
+            "mac": "70:89:76:a8:ca:7d",
+            "ability": 0,
+            "token": "",
+            "wf_cfg": "",
+            "dev_type": "default",
+            "err": "",
+            "type": "default",
+            "dps": {
+                "dps": {
+                    "20": true,
+                    "21": "colour",
+                    "22": 1000,
+                    "23": 0,
+                    "24": "00fd03e801d1",
+                    "25": "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000",
+                    "26": 0
+                }
+            },
+            "origin": "broadcast",
+            "ver": "3.3"
+        },
+        {
+            "id": "eb098ab0152cb05e6f70zf",
+            "ip": "192.168.1.131",
+            "active": 2,
+            "encrypt": true,
+            "productKey": "keytg5kq8gvkv9dh",
+            "name": "Smart Bulb 2",
+            "key": "!h=[M{+DL~[mU?N{",
+            "mac": "70:89:76:a8:c0:89",
+            "ability": 0,
+            "token": "",
+            "wf_cfg": "",
+            "dev_type": "default",
+            "err": "",
+            "type": "default",
+            "dps": {
+                "dps": {
+                    "20": true,
+                    "21": "colour",
+                    "22": 1000,
+                    "23": 0,
+                    "24": "015303e80204",
+                    "25": "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000",
+                    "26": 0
+                }
+            },
+            "origin": "broadcast",
+            "ver": "3.3"
+        },
+        {
+            "id": "eb2ea1cd552b5a05bca92f",
+            "ip": "192.168.1.124",
+            "active": 2,
+            "encrypt": true,
+            "productKey": "keyrjcfyv5ypnkn5",
+            "name": "Smart Light Bulb",
+            "key": "uGgE6A[2Qe}Sd0a[",
+            "mac": "38:1f:8d:78:b5:cc",
+            "ability": 0,
+            "token": "",
+            "wf_cfg": "",
+            "dev_type": "default",
+            "err": "",
+            "type": "default",
+            "dps": {
+                "dps": {
+                    "20": true,
+                    "21": "white",
+                    "22": 1000,
+                    "23": 1000,
+                    "24": "00a103da03e8",
+                    "25": "07464602000003e803e800000000464602007803e803e80000000046460200f003e803e800000000464602003d03e803e80000000046460200ae03e803e800000000464602011303e803e800000000",
+                    "26": 0
+                }
+            },
+            "origin": "broadcast",
+            "ver": "3.3"
+        },
+        {
+            "id": "eb9f9e00482eda31948tx7",
+            "ip": "192.168.1.122",
+            "active": 2,
+            "encrypt": true,
+            "productKey": "keyrjcfyv5ypnkn5",
+            "name": "Smart Light Bulb 2",
+            "key": "ksnbW@(A.pF8!7KY",
+            "mac": "38:1f:8d:78:9f:4a",
+            "ability": 0,
+            "token": "",
+            "wf_cfg": "",
+            "dev_type": "default",
+            "err": "",
+            "type": "default",
+            "dps": {
+                "dps": {
+                    "20": true,
+                    "21": "white",
+                    "22": 1000,
+                    "23": 999,
+                    "24": "000003e803e8",
+                    "25": "20646401003d03e803e800000000646401007803e803e8000000005a5a01011303e803e8000000005a5a0100ae03e803e800000000646401003201f403e800000000646401000003e803e800000000",
+                    "26": 0
+                }
+            },
+            "origin": "broadcast",
+            "ver": "3.3"
+        },
+        {
+            "id": "eb74bdd1c8003992d4obns",
+            "ip": "192.168.1.120",
+            "active": 2,
+            "encrypt": true,
+            "productKey": "keytg5kq8gvkv9dh",
+            "name": "Color Light",
+            "key": "15ZiK(WFi4>^4g;W",
+            "mac": "7c:f6:66:cf:3a:fa",
+            "ability": 0,
+            "token": "",
+            "wf_cfg": "",
+            "dev_type": "default",
+            "err": "",
+            "type": "default",
+            "dps": {
+                "dps": {
+                    "20": true,
+                    "21": "white",
+                    "22": 1000,
+                    "23": 23,
+                    "24": "000003e803e8",
+                    "25": "07646402000003e803e800000000646402008c03e803e80000000064640200e603e803e800000000646402012e03e803e800000000646402003403e803e800000000",
+                    "26": 0
+                }
+            },
+            "origin": "broadcast",
+            "ver": "3.3"
+        }
+    ]
+}
