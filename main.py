@@ -12,6 +12,7 @@ from ledstrip import LEDTape
 from rpi_ws281x import PixelStrip, Color
 
 LEDStrip = None
+Renderer = None
 SmartBulbs = []
 
 if __name__ == '__main__':
@@ -42,6 +43,7 @@ if __name__ == '__main__':
         raise Exception('Must have 2 channels TODO fix. Count=', len(ledTapeChannels))
     
     LEDStrip = LEDTape(ledTapeInfo['lightID'], ledTapeInfo['name'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
+    Renderer = PieShowRenderer()
     
     if args.standby:
        # LEDStrip.christmasLight()
@@ -98,7 +100,11 @@ if __name__ == '__main__':
     pieShowImage = Image.open(pieShowImagePath)
     
     print('Rendering show...')
-    LEDStrip.renderPieShowFile(pieShowImage, mapInfo['FPS'])
+    #config renderer
+    Renderer.setup(pieShowImage, mapInfo["FPS"], time.time(), LEDStrip, SmartBulbs)
+    
+    #loop until renderer finished
+    while (Renderer.update())
 
     LEDStrips.setAll(mColor(0,0,0))
     LEDStrips.show()
