@@ -23,20 +23,13 @@
         },
         "smartBulbs": [
             {
-                "name": "Can Light #1",
-                "lightID": 2,
+                "name": "Simon",
+                "lightID": 1,
                 "type": "TUYA",
-                "address": "",
+                "address": "SCAN",
                 "deviceID": "",
                 "version": "",
                 "localKey": "",
-                "startColumn": 666
-            },
-            {
-                "name": "Kitchen Light",
-                "lightID": 3,
-                "type": "TASMOTA",
-                "address": "",
                 "startColumn": 666
             }
         ],
