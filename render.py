@@ -46,7 +46,7 @@ class PieShowRenderer:
             c = mRGBW(r,g,b)
             if (x < self.C1_LEN):
                 self.strip.setPixelColor(0, x, c)
-            else if (x < self.C1_LEN + self.C2_LEN):
+            elif (x < self.C1_LEN + self.C2_LEN):
                 self.strip.setPixelColor(1, x - self.C1_LEN, c)
             
 
