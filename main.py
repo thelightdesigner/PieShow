@@ -8,6 +8,7 @@ import argparse
 from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 from ledstrip import LEDTape
+from render import PieShowRenderer
 
 from rpi_ws281x import PixelStrip, Color
 
@@ -98,13 +99,19 @@ if __name__ == '__main__':
     print('Reading PieShow image... ['+pieShowImagePath+']')
     
     pieShowImage = Image.open(pieShowImagePath)
-    
+    if pieShowImage.mode != "RGB":
+        pieShowImage = pieShowImage.convert("RGB")
+
+    print('Image Obj = ', pieShowImage)
     print('Rendering show...')
     #config renderer
     Renderer.setup(pieShowImage, mapInfo["FPS"], time.time(), LEDStrip, SmartBulbs)
     
     #loop until renderer finished
-    while (Renderer.update())
+    rendering = True
+    while (rendering):
+        #do nothing
+        rendering = Renderer.update()
 
-    LEDStrips.setAll(mColor(0,0,0))
-    LEDStrips.show()
+    LEDStrip.setAll(mColor(0,0,0))
+    LEDStrip.show()
