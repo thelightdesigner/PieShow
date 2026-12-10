@@ -7,7 +7,7 @@ import argparse
 
 from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
-from render import LEDTape
+from ledstrip import LEDTape
 
 from rpi_ws281x import PixelStrip, Color
 
