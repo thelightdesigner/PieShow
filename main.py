@@ -86,7 +86,7 @@ if __name__ == '__main__':
     print('Map files: ', mapFiles)
     
     mapIdx = 0
-    mapPath = os.path.join('maps', mapFiles[mapIdx])
+    mapPath = os.path.join('/home/light/dropbox/maps', mapFiles[mapIdx])
 
     print('Loading map ', mapPath)
     mapInfo = {}
