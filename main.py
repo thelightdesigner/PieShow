@@ -9,12 +9,15 @@ from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 from ledstrip import LEDTape
 from render import PieShowRenderer
+from gpiozero import Button
 
 from rpi_ws281x import PixelStrip, Color
 
 LEDStrip = None
 Renderer = None
 SmartBulbs = []
+
+EStopButton = None
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
@@ -36,6 +39,8 @@ if __name__ == '__main__':
     
     print(config)
     
+    EStopButton = Button(26)
+
     print('Initializing LEDTapes')
     
     ledTapeInfo = config['devices']['LEDTape']
@@ -75,8 +80,12 @@ if __name__ == '__main__':
         idx = 0
         scale = 500
         while True:
-            LEDStrip.setAllRainbow(idx, scale,10)
+            if (EStopButton.is_pressed):
+                LEDStrip.setAllRainbow(idx, scale,10)
+            else:
+                LEDStrip.setAll(mRGBW(0,0,0))
             LEDStrip.show()
+            print('rainbow')
             idx += 2
             if (idx >= scale): 
                 idx = 0
@@ -86,7 +95,7 @@ if __name__ == '__main__':
     print('Map files: ', mapFiles)
     
     mapIdx = 0
-    mapPath = os.path.join('/home/light/dropbox/maps', mapFiles[mapIdx])
+    mapPath = os.path.join('/home/light/PieShow/maps', mapFiles[mapIdx])
 
     print('Loading map ', mapPath)
     mapInfo = {}
@@ -110,8 +119,7 @@ if __name__ == '__main__':
     #loop until renderer finished
     rendering = True
     while (rendering):
-        #do nothing
         rendering = Renderer.update()
 
-    LEDStrip.setAll(mColor(0,0,0))
+    LEDStrip.setAll(mRGB(0,0,0))
     LEDStrip.show()
