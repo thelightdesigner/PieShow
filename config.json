@@ -1,7 +1,7 @@
 {
     "name": "Skye & August Discrete",
     "controlMethod": "COMMAND",
-    "startRaveListeningPin": -1,
+    "startRaveListeningPin": 15,
     "devices": {
         "LEDTape": 
         {
@@ -16,7 +16,7 @@
                 },
                 {
                     "channel": 1,
-                    "GPIO": 19,
+                    "GPIO": 13,
                     "pixels": 668
                 }
             ]
