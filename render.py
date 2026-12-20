@@ -17,11 +17,12 @@ import argparse
 
 class PieShowRenderer:
 
-    def setup(self, img, fps, starttime, strip, smartbulbs):
+    def setup(self, img, fps, starttime, strip, z2mbulbs, z2mplugs):
         self.pixels = img.load()
         self.width, self.height = img.size
         self.strip = strip
-        self.smartbulbs = smartbulbs
+        self.z2mbulbs = z2mbulbs
+        self.z2mplugs = z2mplugs
         self.fps = fps
 
         print('Pixel Count: ', self.width)
@@ -54,7 +55,7 @@ class PieShowRenderer:
 
         self.strip.show()
         self.frameCount += 1
-        print("[ Frame ", self.frameCount, ", FPS: ", (self.frameCount / now) if now > 0.5 else 0, " DeltaT: ", (time.time() - self.startTimeSeconds) - (self.frameCount / self.fps))
+    #    print("[ Frame ", self.frameCount, ", FPS: ", (self.frameCount / now) if now > 0.5 else 0)
 
         now = time.time() - self.startTimeSeconds
         return True

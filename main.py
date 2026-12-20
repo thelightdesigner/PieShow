@@ -9,17 +9,23 @@ from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 from ledstrip import LEDTape
 from render import PieShowRenderer
-from gpiozero import Button
+import RPi.GPIO as GPIO
 from z2mbulb import Z2MBulb
+from z2mplug import Z2MPlug
 import paho.mqtt.client as mqtt
 from paho.mqtt.enums import CallbackAPIVersion
+from time import sleep
+#import thread
+import subprocess
+import shlex
 
 from rpi_ws281x import PixelStrip, Color
 
 LEDStrip = None
 MQTTClient = None
 Z2MBulbs = []
-EStopButton = None
+Z2MPlugs = []
+
 
 Renderer = None
 
@@ -40,9 +46,8 @@ with open("config.json", "r") as file:
 print(config)
 
 # ESTOP BUTTON
-if ('startRaveListeningPin' in config): 
-    print('Initializing EStopButton')
-    EStopButton = Button(config['startRaveListeningPin'])
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(config["startRaveListeningPin"], GPIO.IN)
 
 # LED TAPE
 print('Initializing LEDTapes')
@@ -63,10 +68,14 @@ MQTTClient.connect("localhost", 1883)
 for bulbInfo in config['devices']['Z2MBulbs']:
     Z2MBulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTTClient))
 
+# SMART PLUGS
+for plugInfo in config['devices']['Z2MPlugs']:
+    Z2MPlugs.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], MQTTClient))
+
 Renderer = PieShowRenderer()
 
+# ---------Handle Args--------------
 if args.standby:
-   # LEDStrip.christmasLight()
     LEDStrip.setAll(mRGBW(27, 16, 4))
     LEDStrip.show()
     exit()
@@ -91,6 +100,8 @@ elif args.clear:
     LEDStrip.show()
     for bulb in Z2MBulbs:
         bulb.set(False)
+    for plug in Z2MPlugs:
+        plug.set(False)
     exit()
 elif args.rainbow:
     idx = 0
@@ -102,6 +113,19 @@ elif args.rainbow:
         idx += 2 #TODO: 
         if (idx >= scale): 
             idx = 0
+
+while (GPIO.input(config['startRaveListeningPin']) == False):
+    print('waiting')
+    sleep(0.25)
+
+print('Button pressed! Clearing lights...')
+LEDStrip.setAll(mRGBW(0,0,0))
+LEDStrip.show()
+for bulb in Z2MBulbs:
+    bulb.set(False)
+for plug in Z2MPlugs:
+    plug.set(False)
+
 
 print('Reading maps')
 mapFiles = os.listdir('maps')
@@ -126,13 +150,28 @@ if pieShowImage.mode != "RGB":
 
 print('Image Obj = ', pieShowImage)
 print('Rendering show...')
+
+
 #config renderer
-Renderer.setup(pieShowImage, mapInfo["FPS"], time.time(), LEDStrip, SmartBulbs)
+Renderer.setup(pieShowImage, mapInfo["FPS"], time.time(), LEDStrip, Z2MBulbs, Z2MPlugs)
+
+#start song
+print("song path: ", os.path.join(mapPath, mapInfo["songFileName"]))
+songPath = os.path.join(mapPath, mapInfo["songFileName"])
+songCommand = "pw-play " + os.path.join(mapPath, mapInfo["songFileName"])
+
+audioEnv = os.environ.copy()
+audioEnv["XDG_RUNTIME_DIR"] = "/run/user/1000"
+subprocess.Popen(shlex.split(songCommand), env=audioEnv)
 
 #loop until renderer finished
+sleep(2)
+
+
 rendering = True
 while (rendering):
     rendering = Renderer.update()
 
 LEDStrip.setAll(mRGB(0,0,0))
 LEDStrip.show()
+
