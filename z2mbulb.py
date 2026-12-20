@@ -1,22 +1,25 @@
 import paho.mqtt.publish as publish
-
+import json
 
 class Z2MBulb:
     
-    def __init__(self, name, startColumn, friendlyName):
-        this.name = name
-        this.startColumn = startColumn
-        this.friendlyName = friendlyName
-        this.state = {}
+    def __init__(self, name, startColumn, friendlyName, mqttClient):
+        self.name = name
+        self.startColumn = startColumn
+        self.friendlyName = friendlyName
+        self.mqttClient = mqttClient
     
-    def set(on, brightness, hue, sat, transition):
-        state = {
-            state: "ON" if on else "OFF",
-            brightness: brightness,
-            color: { hue: hue, sat: sat },
-            transition: transition
+    def set(self, on, brightness=None, hue=None, sat=None, transition=None):
+        payload = {
         }
-        publish.single(topic="zigbee2mqtt/" + friendlyName + "/set", payload=JSON.stringify(state))
+        if on != None: payload['state'] = "ON" if on else "OFF"
+        if brightness != None: payload['brightness'] = brightness
+        if hue != None and sat != None: 
+            payload['color'] = {'hue': hue, 'saturation': sat}
+        if transition != None: payload['transition'] = transition
+        print(self.friendlyName)
+        topic = "zigbee2mqtt/" + self.friendlyName + "/set"
+        self.mqttClient.publish(topic=topic, payload=json.dumps(payload))
 
 
 

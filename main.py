@@ -10,10 +10,14 @@ from PIL import Image
 from ledstrip import LEDTape
 from render import PieShowRenderer
 from gpiozero import Button
+from z2mbulb import Z2MBulb
+import paho.mqtt.client as mqtt
+from paho.mqtt.enums import CallbackAPIVersion
 
 from rpi_ws281x import PixelStrip, Color
 
 LEDStrip = None
+MQTTClient = None
 Z2MBulbs = []
 EStopButton = None
 
@@ -51,9 +55,13 @@ if len(ledTapeChannels) != 2:
 
 LEDStrip = LEDTape(ledTapeInfo['name'], ledTapeInfo['startColumn'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
 
+# MQTT CLIENT
+MQTTClient = mqtt.Client(CallbackAPIVersion.VERSION2)
+MQTTClient.connect("localhost", 1883)
+
 # SMART BULBS
-for (bulbInfo in config['devices']['Z2MBulbs'])
-    Z2MBulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['friendlyName'], bulbInfo['startColumn']))
+for bulbInfo in config['devices']['Z2MBulbs']:
+    Z2MBulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTTClient))
 
 Renderer = PieShowRenderer()
 
@@ -81,6 +89,8 @@ elif args.index:
 elif args.clear:
     LEDStrip.setAll(mRGBW(0,0,0))
     LEDStrip.show()
+    for bulb in Z2MBulbs:
+        bulb.set(False)
     exit()
 elif args.rainbow:
     idx = 0
