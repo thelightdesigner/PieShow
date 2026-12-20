@@ -165,8 +165,9 @@ audioEnv["XDG_RUNTIME_DIR"] = "/run/user/1000"
 subprocess.Popen(shlex.split(songCommand), env=audioEnv)
 
 #loop until renderer finished
-sleep(2)
-
+sleep(2.1)
+#TODO: what causes this to not be exactly 2.000?
+Renderer.start()
 
 rendering = True
 while (rendering):

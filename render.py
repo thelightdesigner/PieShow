@@ -32,9 +32,12 @@ class PieShowRenderer:
         
         self.durationSeconds = self.height/self.fps
 
-        self.startTimeSeconds = starttime
+        self.startTimeSeconds = None
         self.frameCount = 0
     
+    def start(self):
+        self.startTimeSeconds = time.time()
+
     def update(self):
         now = time.time() - self.startTimeSeconds
         
