@@ -123,7 +123,7 @@ print('Button pressed!')
 print('Pinging Sonos...')
 os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play --volume=0.015 -p /home/light/PieShow/60hz.mp3")
 
-sleep(0.1)
+sleep(0.5)
 
 print('Set all lights off...')
 LEDStrip.setAll(mRGBW(0,0,0))
