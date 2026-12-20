@@ -1,11 +1,10 @@
 {
     "name": "Skye & August Discrete",
     "controlMethod": "COMMAND",
-    "startRaveListeningPin": 15,
+    "startRaveListeningPin": 26,
     "devices": {
         "LEDTape": 
         {
-            "lightID": 0,
             "startColumn": 0,
             "name": "LivingRoom",
             "channels": [
@@ -21,15 +20,10 @@
                 }
             ]
         },
-        "smartBulbs": [
+        "Z2MBulbs": [
             {
-                "name": "Simon",
-                "lightID": 1,
-                "type": "TUYA",
-                "address": "SCAN",
-                "deviceID": "",
-                "version": "",
-                "localKey": "",
+                "name": "KitchenLamp",
+                "friendlyName": "0xb4e8429202e20000",
                 "startColumn": 666
             }
         ],

@@ -9,9 +9,9 @@ import argparse
 
 class LEDTape:
     
-    def __init__(self, lightID, name, C1_GPIO, C2_GPIO, C1_LEN, C2_LEN):
-        self.lightID = lightID
+    def __init__(self, name, startColumn, C1_GPIO, C2_GPIO, C1_LEN, C2_LEN):
         self.name = name
+        self.startColumn = startColumn
         self.C1_GPIO = C1_GPIO
         self.C2_GPIO = C2_GPIO
         self.C1_LEN = C1_LEN
