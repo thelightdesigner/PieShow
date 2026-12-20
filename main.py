@@ -126,6 +126,12 @@ for bulb in Z2MBulbs:
 for plug in Z2MPlugs:
     plug.set(False)
 
+print('Pinging Sonos...')
+os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play -p /home/light/PieShow/20hz.mp3")
+
+sleep(10)
+
+exit()
 
 print('Reading maps')
 mapFiles = os.listdir('maps')
