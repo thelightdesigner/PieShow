@@ -119,6 +119,11 @@ while (GPIO.input(config['startRaveListeningPin']) == False):
     sleep(0.25)
 
 print('Button pressed! Clearing lights...')
+
+print('Pinging Sonos...')
+os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play -p /home/light/PieShow/60hz.mp3")
+
+print('Set all lights off...')
 LEDStrip.setAll(mRGBW(0,0,0))
 LEDStrip.show()
 for bulb in Z2MBulbs:
@@ -126,14 +131,10 @@ for bulb in Z2MBulbs:
 for plug in Z2MPlugs:
     plug.set(False)
 
-print('Pinging Sonos...')
-os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play -p /home/light/PieShow/60hz.mp3")
+sleep(1)
 
-sleep(10)
 
-exit()
-
-print('Reading maps')
+print('Reading maps...')
 mapFiles = os.listdir('maps')
 print('Map files: ', mapFiles)
 
@@ -154,7 +155,6 @@ pieShowImage = Image.open(pieShowImagePath)
 if pieShowImage.mode != "RGB":
     pieShowImage = pieShowImage.convert("RGB")
 
-print('Image Obj = ', pieShowImage)
 print('Rendering show...')
 
 
