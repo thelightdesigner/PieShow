@@ -118,10 +118,12 @@ while (GPIO.input(config['startRaveListeningPin']) == False):
     print('waiting')
     sleep(0.25)
 
-print('Button pressed! Clearing lights...')
+print('Button pressed!')
 
 print('Pinging Sonos...')
-os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play -p /home/light/PieShow/60hz.mp3")
+os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play --volume=0.015 -p /home/light/PieShow/60hz.mp3")
+
+sleep(0.1)
 
 print('Set all lights off...')
 LEDStrip.setAll(mRGBW(0,0,0))
@@ -131,7 +133,7 @@ for bulb in Z2MBulbs:
 for plug in Z2MPlugs:
     plug.set(False)
 
-sleep(1)
+sleep(0.5)
 
 
 print('Reading maps...')
