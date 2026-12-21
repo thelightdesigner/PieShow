@@ -55,13 +55,15 @@ audioPlayerProcess = None
 
 
 def log(msg):
-    print("[" + state + "] " + msg)
+    print("[" + state.name + "] " + msg)
     
 # --------------PIESHOW FUNCTIONS (can modify state variables but NOT state)---------------------
 # SETUP
 def load_config():
+    c = None
     with open("config.json", "r") as file:
-        return json.load(file)
+        c = json.load(file)
+    return c
 
 def setup_gpio_input_pin(pin):
     GPIO.setmode(GPIO.BOARD)
@@ -82,13 +84,13 @@ def create_MQTT_client():
 def create_Z2M_bulbs(z2mBulbInfos):
     bulbList = []
     for bulbInfo in z2mBulbInfos:
-        bulbList.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTTClient))
+        bulbList.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTT_client))
     return bulbList
 
 def create_Z2M_plugs(z2mPlugInfos):
     plugList = []
     for plugInfo in z2mPlugInfos:
-        plugList.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], MQTTClient))
+        plugList.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], MQTT_client))
     return plugList
 
 # IDLE
@@ -140,27 +142,39 @@ def display_error_animation():
     LED_strip.show()
 
 # -------------------------STATES-------------------------
-state = None
+state = PieShowState.INITIALIZE
 
 def state_initialize():
     log('Loading config.json')
     config = load_config()
-    
+    print(config)
+
     log('Initializing GPIO')
     setup_gpio_input_pin(config["startRaveListeningPin"])
-    
+    print(config)    
     log('Initializing LEDTapes')
     LED_strip = create_LEDTape(config['devices']['LEDTape'])
+    print(config)    
     
     log('Initializing MQTT client')
+    print(config)    
+
     MQTT_client = create_MQTT_client()
+    print(config)    
+
     Z2M_bulbs = create_Z2M_bulbs(config['devices']['Z2MBulbs'])
-    Z2M_plugs = create_Z2M_plugs(config['devices']['Z2MPlugs'])
-    
+    print(config)    
+
+    Z2M_plugs = create_Z2M_plugs(config['devices']['Z2MPlugs'])  
+    print(config)    
+  
     return PieShowState.START_IDLE
 
 def state_start_idle():
+    log("")
     #check if estop button pressed
+    
+    print(config)
     if button_pressed(config['startRaveListeningPin']):
         errNum = PieShowErrorState.BUTTON_DEPRESSED_ON_START
         return PieShowState.ERROR
@@ -239,7 +253,7 @@ def state_error():
 
 # ---------------STATE EXECUTER-------------------
 while True:
-    state = handle_commands()
+#    state = handle_commands()
     match state:
         case PieShowState.INITIALIZE: state = state_initialize()
         case PieShowState.START_IDLE: state = state_start_idle()
