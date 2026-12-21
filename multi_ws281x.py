@@ -4,13 +4,8 @@ import _rpi_ws281x as ws
 import atexit
 
 class mRGBW(int):
-    def __new__(self, r, g=None, b=None, w=None):
-        if (g, b, w) == (None, None, None):
-            return int.__new__(self, r)
-        else:
-            if w is None:
-                w = 0
-            return int.__new__(self, (w << 24) | (r << 16) | (g << 8) | b)
+    def __new__(self, r, g, b):
+            return int.__new__(self, (0 << 24) | (r << 16) | (g << 8) | b)
 
     @property
     def r(self):
@@ -26,7 +21,7 @@ class mRGBW(int):
 
     @property
     def w(self):
-        return (self >> 24) & 0xff
+        return 0
 
 class mPixelStrip:
     def __init__(self, c0pin, c1pin, c0count, c1count):

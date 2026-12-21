@@ -14,6 +14,8 @@ import math
 from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 import argparse
+import sys
+import numpy as np
 
 class PieShowRenderer:
 
@@ -24,43 +26,43 @@ class PieShowRenderer:
         self.z2mbulbs = z2mbulbs
         self.z2mplugs = z2mplugs
         self.fps = fps
-
         print('Pixel Count: ', self.width)
         print('Frames: ', self.height)
         print('FPS: ', self.fps)
         print('Pixels: ', self.pixels[0,0])
-        
-        self.durationSeconds = self.height/self.fps
 
+        self.durationSeconds = self.height/self.fps
         self.startTimeSeconds = None
-        self.frameCount = 0
-    
+
+       #TODO add validation for image dimensions
+
     def start(self):
         self.startTimeSeconds = time.time()
+
 
     def update(self):
         now = time.time() - self.startTimeSeconds
         
         if (now >= self.durationSeconds):
             return False
-        elif (now < 0):
-            return True             #early return if not ready to start yet
             
         y = math.floor(now * self.fps)
-        for x in range(self.width):
+        for x in range(0, self.strip.C1_LEN):
             (r,g,b) = self.pixels[x,y]
-            c = mRGBW(r,g,b)
-            if (x < self.strip.C1_LEN):
-                self.strip.set(0, x, c)
-            elif (x < self.strip.C1_LEN + self.strip.C2_LEN):
-                self.strip.set(1, x - self.strip.C1_LEN, c)
-            
+            c = (0 << 24) | (r << 16) | (g << 8) | b
+            self.strip.set(0, x, c)
+        for x in range(self.strip.C1_LEN, self.strip.C2_LEN + self.strip.C1_LEN):
+            (r,g,b) = self.pixels[x,y]
+            c = (0 << 24) | (r << 16) | (g << 8) | b
+            self.strip.set(1, x - self.strip.C1_LEN, c)
 
+        # efficiency improvements:
+        # 1. remove conditional by using two loops
+        # 2. instantiation of new mRGBW for each pixel for each frame alternatives
+        # 3. consider a timer library to eliminate subtraction
+        # 4. consider better image library
         self.strip.show()
-        self.frameCount += 1
-    #    print("[ Frame ", self.frameCount, ", FPS: ", (self.frameCount / now) if now > 0.5 else 0)
 
-        now = time.time() - self.startTimeSeconds
         return True
 
 

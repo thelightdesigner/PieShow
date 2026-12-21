@@ -5,11 +5,12 @@ from threading import Lock
 
 class Z2MBulb:
     
-    def __init__(self, name, startColumn, friendlyName, mqttClient):
+    def __init__(self, name, startColumn, friendlyName, defaultStatePayload, mqttClient):
         self.name = name
         self.startColumn = startColumn
         self.friendlyName = friendlyName
         self.mqttClient = mqttClient
+        self.defaultStatePayload = defaultStatePayload
     
     def push(self, on, brightness=None, hue=None, sat=None, transition=None):
         payload = {
@@ -20,7 +21,7 @@ class Z2MBulb:
             payload['color'] = {'hue': hue, 'saturation': sat}
         if transition != None: payload['transition'] = transition
         print(self.friendlyName)
-        pushState(payload)
+        self.pushState(payload)
         
         
     def pushState(self, statePayload):

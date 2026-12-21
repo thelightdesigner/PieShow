@@ -24,47 +24,83 @@
             {
                 "name": "KitchenLamp",
                 "friendlyName": "0xb4e8429202e20000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2
+                }
             },
             {
                 "name": "Simon",
                 "friendlyName": "0x7cb94c68188e0000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "Simone",
                 "friendlyName": "0x7cb94c681e720000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "KitchenBoob1A",
                 "friendlyName": "0xb4e84290b7890000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "KitchenBoob1B",
                 "friendlyName": "0xb4e842919e230000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "KitchenBoob2A",
                 "friendlyName": "0xb4e842920a7a0000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "KitchenBoob2B",
                 "friendlyName": "0xb4e8429194f10000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "Hall",
                 "friendlyName": "0xb4e84292074e0000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             },
             {
                 "name": "LivingRoom",
                 "friendlyName": "0xb4e84291fc5f0000",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON",
+                    "transition": 2 
+                }
             }
 
         ],
@@ -72,7 +108,10 @@
             {
                 "name": "ChristmasLights",
                 "friendlyName": "0xa4c1381f2395ffff",
-                "startColumn": -1
+                "startColumn": -1,
+                "defaultStatePayload": {
+                    "state": "ON"
+                }
             }
         ],
         "blinders": []

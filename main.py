@@ -37,7 +37,7 @@ class PieShowErrorState(Enum):
     BUTTON_DEPRESSED_ON_START = 1
 
 class RaveModeMachine:
-    def __init__():
+    def __init__(self):
         self.config = None
         self.LED_strip = None
         self.MQTT_client = None
@@ -51,7 +51,7 @@ class RaveModeMachine:
         self.audio_player_process = None
         self.state = PieShowState.INITIALIZE
         self.err_num = PieShowErrorState.NOT_SET
-
+        self.previous_state = None
     #-------------------------------HELPER METHODS----------------------------------
     def log(self, msg):
         print("[" + self.state.name + "] " + msg)
@@ -59,12 +59,12 @@ class RaveModeMachine:
     def load_config(self):
         self.log('Loading config.json')
         with open("config.json", "r") as file:
-            self.config =  = json.load(file)
+            self.config = json.load(file)
 
     def setup_gpio_input_pins(self):
         self.log('Initializing GPIO')
         GPIO.setmode(GPIO.BOARD)
-        GPIO.setup(pin, GPIO.IN)
+        GPIO.setup(self.config['startRaveListeningPin'], GPIO.IN)
 
     def create_LEDTape(self):
         self.log('Initializing LEDTapes')
@@ -79,24 +79,26 @@ class RaveModeMachine:
         self.log('Initializing MQTT client')
         self.MQTT_client = mqtt.Client(CallbackAPIVersion.VERSION2)
         self.MQTT_client.connect("localhost", 1883)
-        
+        self.MQTT_client.loop_start()
 
     def create_Z2M_bulbs(self):
         self.log('Initializing Z2M bulbs')
         for bulbInfo in self.config['devices']['Z2MBulbs']:
-            self.Z2M_bulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], self.MQTT_client))
+            self.Z2M_bulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], bulbInfo['defaultStatePayload'], self.MQTT_client))
 
     def create_Z2M_plugs(self):
         self.log('Initializing Z2M plugs')
         for plugInfo in self.config['devices']['Z2MPlugs']:
-            self.Z2M_plugs.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], self.MQTT_client))
+            self.Z2M_plugs.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], plugInfo['defaultStatePayload'], self.MQTT_client))
 
     # IDLE
     def estop_button_pressed(self):
         return GPIO.input(self.config['startRaveListeningPin'])
 
     def display_animated_rainbow(self):
-        idx = math.floor(time.time())
+        length = 500
+        speed = 20
+        idx = math.floor((time.time() % (length / speed)) * speed)
         self.LED_strip.setAllRainbow(idx, 500,10)
         self.LED_strip.show()
 
@@ -107,26 +109,32 @@ class RaveModeMachine:
 
     def disable_all_smart_devices(self):
         for bulb in self.Z2M_bulbs:
-            bulb.set(False)
+            bulb.push(False)
         for plug in self.Z2M_plugs:
-            plug.set(False)
-     
+            plug.push(False)
+    
+    def default_all_smart_devices(self):
+        for bulb in self.Z2M_bulbs:
+            bulb.pushState(bulb.defaultStatePayload)
+        for plug in self.Z2M_plugs:
+            plug.pushState(plug.defaultStatePayload)
+ 
     def load_selected_map(self):
         self.log("Loading map...")
         self.map_files = os.listdir('maps')
-        self.selected_map_path = os.path.join('/home/light/PieShow/maps', self.map_files[0])
+        self.selected_map_path = os.path.join('/home/light/PieShow/maps', self.map_files[1])
         
-        with open(os.path.join(self.selected_map_info, "info.json"), "r") as file:
+        with open(os.path.join(self.selected_map_path, "info.json"), "r") as file:
             self.selected_map_info = json.load(file)
         
-        self.selected_map_image = Image.open(imagePath)
+        self.selected_map_image = Image.open(os.path.join(self.selected_map_path, self.selected_map_info['mapFileName']))
         if self.selected_map_image.mode != "RGB":
             self.selected_map_image = self.selected_map_image.convert("RGB")
     
     def create_renderer(self):
         self.log("Instantiating PieShowRenderer...")
         self.renderer = PieShowRenderer()
-        self.renderer.setup(self.selected_map_image, self.selected_map_path["FPS"], self.LED_strip, self.Z2M_bulbs, self.Z2M_plugs)
+        self.renderer.setup(self.selected_map_image, self.selected_map_info["FPS"], self.LED_strip, self.Z2M_bulbs, self.Z2M_plugs)
 
     #start song
     def create_audio_player(self):
@@ -139,18 +147,17 @@ class RaveModeMachine:
 
     # TAPE UI
     def display_error_animation(self):
-        if (time.time() % 2 > 1): self.LED_strip.setALl(mRGBW(10,0,0))
-        else: self.LED_strip.setALl(mRGBW(0,0,0))
+        if (time.time() % 2 > 1): self.LED_strip.setAll(mRGBW(10,0,0))
+        else: self.LED_strip.setAll(mRGBW(0,0,0))
         
         for i in range(20,40):
             self.LED_strip.set(0, i, mRGBW(0,0,0))
-        self.LED_strip.set(0, 20 + self.errNum, mRGBW(255,255,255))
+        self.LED_strip.set(0, 20 + self.err_num.value, mRGBW(255,255,255))
         self.LED_strip.show()
     
 
     # -------------------------STATE METHODS-------------------------
     def state_initialize(self):
-        self.log("----------------")
         self.load_config()
         self.setup_gpio_input_pins()
         self.create_LEDTape()
@@ -160,8 +167,7 @@ class RaveModeMachine:
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
-        self.log("----------------")
-        if self.button_pressed(self.config['startRaveListeningPin']):
+        if self.estop_button_pressed():
             self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
             return PieShowState.ERROR
         return PieShowState.UPDATE_IDLE
@@ -169,18 +175,19 @@ class RaveModeMachine:
     def state_update_idle(self):
         if self.estop_button_pressed(): return PieShowState.START_RAVE
         self.display_animated_rainbow()
-        return PieShowState.IDLE
+        return PieShowState.UPDATE_IDLE
 
     def state_start_rave(self):
-        self.log("----------------")
         self.ping_sonos()
+        self.LED_strip.setAll(mRGBW(0,0,0))
+        self.LED_strip.show()
         self.disable_all_smart_devices()
         sleep(0.5)
         self.load_selected_map()
         self.create_renderer()
         self.create_audio_player()
         self.log("Syncing...")
-        sleep(2)
+        sleep(2.25)
         self.log("Starting renderer...")
         self.renderer.start()
         return PieShowState.UPDATE_RAVE
@@ -192,27 +199,27 @@ class RaveModeMachine:
         return PieShowState.UPDATE_RAVE
 
     def state_end_rave(self):
-        self.log("----------------")
         self.log('Terminate audio process')
-        self.audioPlayerProcess.terminate()
+        self.audio_player_process.terminate()
         self.log('Set tape black')
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
-        self.log('Restore smart devices TODO')
-        sleep(1)
+        self.log('Restore smart devices')
+        self.default_all_smart_devices()
         return PieShowState.START_IDLE
-        
+
     def state_error(self):
-        self.log("----------------")
-        self.log(self.err_num)
+        self.log(self.err_num.name)
         self.display_error_animation()
-        #TODO: handle error
+        if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button_pressed() == False: return PieShowState.START_IDLE
         return PieShowState.ERROR
 
     # ---------------STATE EXECUTER-------------------
     def main(self):
         while True:
-            match state:
+            if self.state != self.previous_state: self.log('Entered')
+            self.previous_state = self.state
+            match self.state:
                 case PieShowState.INITIALIZE: self.state = self.state_initialize()
                 case PieShowState.START_IDLE:  self.state = self.state_start_idle()
                 case PieShowState.UPDATE_IDLE:  self.state = self.state_update_idle()
