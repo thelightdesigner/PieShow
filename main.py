@@ -53,28 +53,95 @@ selectedMapImage = None
 preRaveLightState = None
 audioPlayerProcess = None
 
-state = None
-
-# ---------------STATE EXECUTER-------------------
-while True:
-    state = handle_commands()
-    match state:
-        case PieShowState.INITIALIZE: state = state_initialize()
-        case PieShowState.START_IDLE: state = state_start_idle()
-        case PieShowState.UPDATE_IDLE: state = state_update_idle()
-        case PieShowState.START_RAVE: state = state_start_rave()
-        case PieShowState.UPDATE_RAVE: state = state_update_rave()
-        case PieShowState.END_RAVE: state = state_end_rave()
-        case PieShowState.ERROR: state = state_error()
-    
-def handle_commands():
-    #handle commands
-    return state
 
 def log(msg):
     print("[" + state + "] " + msg)
+    
+# --------------PIESHOW FUNCTIONS (can modify state variables but NOT state)---------------------
+# SETUP
+def load_config():
+    with open("config.json", "r") as file:
+        return json.load(file)
 
-# -------------STATES--------------------
+def setup_gpio_input_pin(pin):
+    GPIO.setmode(GPIO.BOARD)
+    GPIO.setup(pin, GPIO.IN)
+
+def create_LEDTape(ledTapeInfo):
+    ledTapeChannels = ledTapeInfo['channels']
+    if len(ledTapeChannels) != 2:
+        raise Exception('Must have 2 channels. Count=', len(ledTapeChannels))
+        #TODO: Support one channel led tapes
+    return LEDTape(ledTapeInfo['name'], ledTapeInfo['startColumn'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
+
+def create_MQTT_client():
+    client = mqtt.Client(CallbackAPIVersion.VERSION2)
+    client.connect("localhost", 1883)
+    return client
+
+def create_Z2M_bulbs(z2mBulbInfos):
+    bulbList = []
+    for bulbInfo in z2mBulbInfos:
+        bulbList.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTTClient))
+    return bulbList
+
+def create_Z2M_plugs(z2mPlugInfos):
+    plugList = []
+    for plugInfo in z2mPlugInfos:
+        plugList.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], MQTTClient))
+    return plugList
+
+# IDLE
+def button_pressed(startRaveListeningPin):
+    return GPIO.input(startRaveListeningPin)
+
+def display_animated_rainbow():
+    idx = math.floor(time.time()) #TODO make this work
+    LED_strip.setAllRainbow(idx, 500,10)
+    LED_strip.show()
+
+# RAVE MODE
+def ping_sonos():
+    os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play --volume=0.015 -p /home/light/PieShow/60hz.mp3")
+
+def disable_all_smart_devices():
+    for bulb in Z2MBulbs:
+        bulb.set(False)
+    for plug in Z2MPlugs:
+        plug.set(False)
+
+def load_map_info():
+    info = None
+    with open(os.path.join(selectedMapInfo, "info.json"), "r") as file:
+        info = json.load(file)
+    return info
+
+def load_map_image(imagePath):
+    img = Image.open(imagePath)
+    if img.mode != "RGB":
+        img = pieShowImage.convert("RGB")
+    return img
+
+#start song
+def create_audio_player(songPath):
+    songCommand = "pw-play " + songPath
+    audioEnv = os.environ.copy()
+    audioEnv["XDG_RUNTIME_DIR"] = "/run/user/1000"
+    return subprocess.Popen(shlex.split(songCommand), env=audioEnv)
+
+# TAPE UI
+def display_error_animation():
+    if (time.time() % 2 > 1): LED_strip.setALl(mRGBW(10,0,0))
+    else: LED_strip.setALl(mRGBW(0,0,0))
+    
+    for i in range(20,40):
+        LED_strip.set(0, i, mRGBW(0,0,0))
+    LED_strip.set(0, 20 + errNum, mRGBW(255,255,255))
+    LED_strip.show()
+
+# -------------------------STATES-------------------------
+state = None
+
 def state_initialize():
     log('Loading config.json')
     config = load_config()
@@ -170,87 +237,17 @@ def state_error():
     #else stay in error
     return PieShowState.ERROR
 
-# --------------PIESHOW FUNCTIONS (can modify state variables but NOT state)---------------------
-# SETUP
-def load_config():
-    with open("config.json", "r") as file:
-        return json.load(file)
+# ---------------STATE EXECUTER-------------------
+while True:
+    state = handle_commands()
+    match state:
+        case PieShowState.INITIALIZE: state = state_initialize()
+        case PieShowState.START_IDLE: state = state_start_idle()
+        case PieShowState.UPDATE_IDLE: state = state_update_idle()
+        case PieShowState.START_RAVE: state = state_start_rave()
+        case PieShowState.UPDATE_RAVE: state = state_update_rave()
+        case PieShowState.END_RAVE: state = state_end_rave()
+        case PieShowState.ERROR: state = state_error()
 
-def setup_gpio_input_pin(pin):
-    GPIO.setmode(GPIO.BOARD)
-    GPIO.setup(pin, GPIO.IN)
 
-def create_LEDTape(ledTapeInfo):
-    ledTapeChannels = ledTapeInfo['channels']
-    if len(ledTapeChannels) != 2:
-        raise Exception('Must have 2 channels. Count=', len(ledTapeChannels))
-        #TODO: Support one channel led tapes
-    return LEDTape(ledTapeInfo['name'], ledTapeInfo['startColumn'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
-
-def create_MQTT_client():
-    client = mqtt.Client(CallbackAPIVersion.VERSION2)
-    client.connect("localhost", 1883)
-    return client
-
-def create_Z2M_bulbs(z2mBulbInfos):
-    bulbList = []
-    for bulbInfo in z2mBulbInfos:
-        bulbList.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], MQTTClient))
-    return bulbList
-
-def create_Z2M_plugs(z2mPlugInfos):
-    plugList = []
-    for plugInfo in z2mPlugInfos:
-        plugList.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], MQTTClient))
-    return plugList
-
-# IDLE
-def button_pressed(startRaveListeningPin):
-    return GPIO.input(startRaveListeningPin)
-
-def display_animated_rainbow():
-    idx = math.floor(time.time()) #TODO make this work
-    LED_strip.setAllRainbow(idx, 500,10)
-    LED_strip.show()
-
-# RAVE MODE
-def ping_sonos():
-    os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play --volume=0.015 -p /home/light/PieShow/60hz.mp3")
-
-def disable_all_smart_devices():
-    for bulb in Z2MBulbs:
-        bulb.set(False)
-    for plug in Z2MPlugs:
-        plug.set(False)
-
-def load_map_info():
-    info = None
-    with open(os.path.join(selectedMapInfo, "info.json"), "r") as file:
-        info = json.load(file)
-    return info
-
-def load_map_image(imagePath):
-    img = Image.open(imagePath)
-    if img.mode != "RGB":
-        img = pieShowImage.convert("RGB")
-    return img
-
-#start song
-def create_audio_player(songPath):
-    songCommand = "pw-play " + songPath
-    audioEnv = os.environ.copy()
-    audioEnv["XDG_RUNTIME_DIR"] = "/run/user/1000"
-    return subprocess.Popen(shlex.split(songCommand), env=audioEnv)
-
-# TAPE UI
-def display_error_animation():
-    if (time.time() % 2 > 1): LED_strip.setALl(mRGBW(10,0,0))
-    else: LED_strip.setALl(mRGBW(0,0,0))
-    
-    for i in range(20,40):
-        LED_strip.set(0, i, mRGBW(0,0,0))
-    
-    LED_strip.set(0, 20 + errNum, mRGBW(255,255,255))
-    
-    LED_strip.show()
     
