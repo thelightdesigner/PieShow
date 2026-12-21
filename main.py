@@ -19,8 +19,24 @@ from time import sleep
 import subprocess
 import json
 import shlex
+from enum import Enum
 
 from rpi_ws281x import PixelStrip, Color
+
+class PieShowState(Enum):
+    INITIALIZE = 0
+    START_IDLE = 1
+    UPDATE_IDLE = 2
+    START_RAVE = 3
+    UPDATE_RAVE = 4
+    END_RAVE = 5
+    ERROR = 6
+    
+class PieShowErrorState(Enum):
+    NOT_SET = 0
+    BUTTON_DEPRESSED_ON_START = 1
+
+
 
 # --------STATE VARIABLES------------
 config = None
@@ -38,19 +54,6 @@ preRaveLightState = None
 audioPlayerProcess = None
 
 state = None
-class PieShowState(Enum):
-    INITIALIZE = 0
-    START_IDLE = 1
-    UPDATE_IDLE = 2
-    START_RAVE = 3
-    UPDATE_RAVE = 4
-    END_RAVE = 5
-    ERROR = 6
-    
-class PieShowErrorState(Enum):
-    NOT_SET = 0
-    BUTTON_DEPRESSED_ON_START = 1
-
 
 # ---------------STATE EXECUTER-------------------
 while True:
@@ -62,7 +65,7 @@ while True:
         case PieShowState.START_RAVE: state = state_start_rave()
         case PieShowState.UPDATE_RAVE: state = state_update_rave()
         case PieShowState.END_RAVE: state = state_end_rave()
-        case PieShowState.ERROR state = state_error()
+        case PieShowState.ERROR: state = state_error()
     
 def handle_commands():
     #handle commands
@@ -89,7 +92,7 @@ def state_initialize():
     
     return PieShowState.START_IDLE
 
-def state_start_idle()
+def state_start_idle():
     #check if estop button pressed
     if button_pressed(config['startRaveListeningPin']):
         errNum = PieShowErrorState.BUTTON_DEPRESSED_ON_START
@@ -171,7 +174,7 @@ def state_error():
 # SETUP
 def load_config():
     with open("config.json", "r") as file:
-    return json.load(file)
+        return json.load(file)
 
 def setup_gpio_input_pin(pin):
     GPIO.setmode(GPIO.BOARD)
@@ -214,7 +217,7 @@ def display_animated_rainbow():
 def ping_sonos():
     os.system("sudo XDG_RUNTIME_DIR=\"/run/user/1000\" pw-play --volume=0.015 -p /home/light/PieShow/60hz.mp3")
 
-def disable_all_smart_devices()
+def disable_all_smart_devices():
     for bulb in Z2MBulbs:
         bulb.set(False)
     for plug in Z2MPlugs:
@@ -241,8 +244,8 @@ def create_audio_player(songPath):
 
 # TAPE UI
 def display_error_animation():
-    if (time.time() % 2 > 1) LED_strip.setALl(mRGBW(10,0,0))
-    else LED_strip.setALl(mRGBW(0,0,0))
+    if (time.time() % 2 > 1): LED_strip.setALl(mRGBW(10,0,0))
+    else: LED_strip.setALl(mRGBW(0,0,0))
     
     for i in range(20,40):
         LED_strip.set(0, i, mRGBW(0,0,0))
