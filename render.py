@@ -17,7 +17,7 @@ import argparse
 
 class PieShowRenderer:
 
-    def setup(self, img, fps, starttime, strip, z2mbulbs, z2mplugs):
+    def setup(self, img, fps, strip, z2mbulbs, z2mplugs):
         self.pixels = img.load()
         self.width, self.height = img.size
         self.strip = strip

@@ -1,5 +1,7 @@
 import paho.mqtt.publish as publish
+import paho.mqtt.subscribe as subscribe
 import json
+from threading import Lock
 
 class Z2MBulb:
     
@@ -9,7 +11,7 @@ class Z2MBulb:
         self.friendlyName = friendlyName
         self.mqttClient = mqttClient
     
-    def set(self, on, brightness=None, hue=None, sat=None, transition=None):
+    def push(self, on, brightness=None, hue=None, sat=None, transition=None):
         payload = {
         }
         if on != None: payload['state'] = "ON" if on else "OFF"
@@ -18,8 +20,14 @@ class Z2MBulb:
             payload['color'] = {'hue': hue, 'saturation': sat}
         if transition != None: payload['transition'] = transition
         print(self.friendlyName)
+        pushState(payload)
+        
+        
+    def pushState(self, statePayload)
         topic = "zigbee2mqtt/" + self.friendlyName + "/set"
-        self.mqttClient.publish(topic=topic, payload=json.dumps(payload))
+        self.mqttClient.publish(topic=topic, payload=json.dumps(statePayload))
+        
+        
 
 
 
