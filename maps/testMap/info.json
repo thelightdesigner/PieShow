@@ -1,7 +1,7 @@
 {
-    "name": "GirlyCupid",
+    "name": "TestMap",
     "system": "Skye & August Discrete",
-    "FPS":60,
+    "FPS":30,
     "songFileName":"song.mp3",
-    "mapFileName":"cupid.png"
+    "mapFileName":"map.png"
 }
