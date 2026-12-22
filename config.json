@@ -20,11 +20,51 @@
             ],
             "segments":[
                 {
-                    "segment": 0,
                     "channel": 0,
                     "startPixel": 0,
                     "startColumn": 0,
                     "pixels": 200
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 200
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 115
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 115
+                },{
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 200
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 200
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 111
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 0,
+                    "startColumn": 0,
+                    "pixels": 112
                 }
             ]
         },
