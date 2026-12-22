@@ -27,44 +27,71 @@
                 },
                 {
                     "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "startPixel": 218,
+                    "startColumn": 201,
                     "pixels": 200
                 },
                 {
                     "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "startPixel": 423,
+                    "startColumn": 402,
                     "pixels": 115
                 },
                 {
                     "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "startPixel": 553,
+                    "startColumn": 518,
                     "pixels": 115
-                },{
-                    "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                },
+                {
+                    "channel": 1,
+                    "startPixel": 5,
+                    "startColumn": 634,
                     "pixels": 200
                 },
                 {
-                    "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "channel": 1,
+                    "startPixel": 221,
+                    "startColumn": 835,
                     "pixels": 200
                 },
                 {
-                    "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "channel": 1,
+                    "startPixel": 434,
+                    "startColumn": 1036,
                     "pixels": 111
                 },
                 {
-                    "channel": 0,
-                    "startPixel": 0,
-                    "startColumn": 0,
+                    "channel": 1,
+                    "startPixel": 556,
+                    "startColumn": 1152,
                     "pixels": 112
+                },
+
+
+                {
+                    "channel": 0,
+                    "startPixel": 200,
+                    "startColumn": 1272,
+                    "pixels": 18
+                },
+                {
+                    "channel": 0,
+                    "startPixel": 538,
+                    "startColumn": 1293,
+                    "pixels": 15
+                },
+                {
+                    "channel": 1,
+                    "startPixel": 205,
+                    "startColumn": 1314,
+                    "pixels": 16
+                },
+                {
+                    "channel": 1,
+                    "startPixel": 545,
+                    "startColumn": 1335,
+                    "pixels": 11
                 }
             ]
         },
