@@ -21,6 +21,7 @@ import subprocess
 import json
 import shlex
 from enum import Enum
+from iterator import PieIterator
 
 from rpi_ws281x import PixelStrip, Color
 
@@ -48,15 +49,16 @@ class RaveModeMachine:
         self.Z2M_bulbs = []
         self.Z2M_plugs = []
         self.renderer = None
-        self.map_files = None
-        self.selected_map_idx = None
+        self.maps = None
         self.selected_map_path = None
         self.selected_map_info = None
         self.selected_map_image = None
         self.audio_player_process = None
         self.state = PieShowState.INITIALIZE
         self.err_num = PieShowErrorState.NOT_SET
+        self.playlist_iterator = None
         self.previous_state = None
+        self.settings = None
     #-------------------------------HELPER METHODS----------------------------------
     def log(self, msg):
         print("[" + self.state.name + "] " + msg)
@@ -65,6 +67,14 @@ class RaveModeMachine:
         self.log('Loading config.json')
         with open("config.json", "r") as file:
             self.config = json.load(file)
+
+    def load_settings(self):
+        self.log('Loading settings.json')
+        with open("settings.json", "r") as file:
+            self.settings = json.load(file)
+
+    def create_playlist_iterator(self):
+        self.playlist_iterator = PieIterator(self.settings['playlist'])
 
     def create_estop_button(self):
         self.estop_button = Button(self.config['startRaveListeningPin'], 10)
@@ -121,24 +131,25 @@ class RaveModeMachine:
             plug.pushState(plug.defaultStatePayload)
  
     def load_maps(self):
-        self.map_files = os.listdir('maps')
+        map_files = os.listdir('maps')
+        self.maps = []
+        for map_file in map_files:
+            map_file_abs_path = os.path.join('/home/light/PieShow/maps', map_file)
+            with open(os.path.join(map_file_abs_path, "info.json"), "r") as file:
+                self.maps.append((map_file_abs_path, json.load(file)))
 
     def load_selected_map(self):
         self.log("Loading map...")
-        self.selected_map_path = os.path.join('/home/light/PieShow/maps', self.map_files[self.selected_map_idx])
-        
-        with open(os.path.join(self.selected_map_path, "info.json"), "r") as file:
-            self.selected_map_info = json.load(file)
-        
+        selected_map_name = self.playlist_iterator.next()
+        for (map_file_abs_path, map_info) in self.maps:
+            if map_info['name'] == selected_map_name:
+                self.selected_map_path = map_file_abs_path
+                self.selected_map_info = map_info
+      #error catch if nothing found
+
         self.selected_map_image = Image.open(os.path.join(self.selected_map_path, self.selected_map_info['mapFileName']))
         if self.selected_map_image.mode != "RGB":
-            self.selected_map_image = self.selected_map_image.convert("RGB")
-    
-    def select_map(self, idx):
-        self.selected_map_idx = idx
-
-    def num_maps(self):
-        return len(self.map_files)
+            self.selected_map_image = self.selected_map_image.convert("RGB")        
 
     def create_renderer(self):
         self.log("Instantiating PieShowRenderer...")
@@ -177,9 +188,6 @@ class RaveModeMachine:
         self.create_MQTT_client()
         self.create_Z2M_bulbs()
         self.create_Z2M_plugs()
-        self.load_maps()
-        self.select_map(0)
-        
         if self.any_true(self.cmd_args): return PieShowState.DEBUG
         return PieShowState.START_IDLE
 
@@ -187,11 +195,17 @@ class RaveModeMachine:
         if self.estop_button.is_pressed():
             self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
             return PieShowState.ERROR
+        self.LED_strip.setAll(mRGBW(0,0,0))
+        self.LED_strip.show()
+        self.log('Loading maps and settings...')
+        self.load_maps()
+        self.load_settings()
+        self.create_playlist_iterator()
         return PieShowState.UPDATE_IDLE
 
     def state_update_idle(self):
         if self.estop_button.is_pressed(): return PieShowState.START_RAVE
- #       self.display_animated_rainbow()
+        if self.settings['idlePattern'] == "RAINBOW": self.display_animated_rainbow()
         sleep(0.025)
         return PieShowState.UPDATE_IDLE
 
@@ -224,8 +238,7 @@ class RaveModeMachine:
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
 
-        if self.selected_map_idx < self.num_maps() - 1 and self.estop_button.is_pressed():
-            self.select_map(self.selected_map_idx + 1)
+        if self.playlist_iterator.has_next() and self.estop_button.is_pressed():
             return PieShowState.START_RAVE
 
         self.log('Restore smart devices')
@@ -237,6 +250,7 @@ class RaveModeMachine:
         self.log(self.err_num.name)
         self.display_error_animation()
         if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button.is_pressed() == False: return PieShowState.START_IDLE
+        sleep(0.025)
         return PieShowState.ERROR
         
     def state_debug(self):
@@ -254,6 +268,10 @@ class RaveModeMachine:
                     idx = 0
                     ch += 1
                 ch = ch % 2
+        if self.cmd_args.clear:
+            self.LED_strip.setAll(mRGBW(0,0,0))
+            self.LED_strip.show()
+        exit()
 
     def periodic(self):
         if self.state != self.previous_state: 

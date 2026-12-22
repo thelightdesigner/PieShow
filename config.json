@@ -21,7 +21,7 @@
             "segments":[
                 {
                     "channel": 0,
-                    "startPixel": 0,
+                    "startPixel": 5,
                     "startColumn": 0,
                     "pixels": 200
                 },
@@ -51,7 +51,7 @@
                 },
                 {
                     "channel": 1,
-                    "startPixel": 221,
+                    "startPixel": 223,
                     "startColumn": 835,
                     "pixels": 200
                 },
