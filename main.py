@@ -32,14 +32,16 @@ class PieShowState(Enum):
     UPDATE_RAVE = 4
     END_RAVE = 5
     ERROR = 6
+    DEBUG = 7
     
 class PieShowErrorState(Enum):
     NOT_SET = 0
     BUTTON_DEPRESSED_ON_START = 1
 
 class RaveModeMachine:
-    def __init__(self):
+    def __init__(self, cmd_args):
         self.config = None
+        self.cmd_args = cmd_args
         self.estop_button = None
         self.LED_strip = None
         self.MQTT_client = None
@@ -173,6 +175,7 @@ class RaveModeMachine:
         self.create_Z2M_plugs()
         self.load_maps()
         self.select_map(0)
+        if self.cmd_args return PieShowState.DEBUG
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
@@ -230,6 +233,23 @@ class RaveModeMachine:
         self.display_error_animation()
         if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button.is_pressed() == False: return PieShowState.START_IDLE
         return PieShowState.ERROR
+        
+    def state_debug(self):
+        if self.args.index:
+            idx = 0
+            ch = 0
+            while True:
+                self.LED_strip.setAll(mRGBW(0,0,0))
+                self.LED_strip.set(ch, idx, mRGBW(100,100,100))
+                self.LED_strip.show()
+                print("idx=", idx, "ch=", ch)
+                _in = input()
+                idx += 1
+                if (idx >= self.config['devices']['LEDTape']['channels'][ch]['pixels']):
+                    idx = 0
+                    ch += 1
+                ch = ch % 2
+        
 
     def periodic(self):
         if self.state != self.previous_state: 
@@ -238,7 +258,7 @@ class RaveModeMachine:
         self.estop_button.poll()
 
     # ---------------STATE EXECUTER-------------------
-    def main(self):
+    def main(self, cmd_args):
         while True:
             try:
                 match self.state:
@@ -249,10 +269,18 @@ class RaveModeMachine:
                     case PieShowState.UPDATE_RAVE:  self.state = self.state_update_rave()
                     case PieShowState.END_RAVE:  self.state = self.state_end_rave()
                     case PieShowState.ERROR:  self.state = self.state_error()
+                    case PieShowState.DEBUG:  self.state = self.state_debug()
                 self.periodic()
             except Error:
                 err_num = PieShowErrorState.NOT_SET
                 self.state = self.state_error()
 
 if __name__ == "__main__":
-    RaveModeMachine().main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-c', '--clear', action='store_true', help='clear the display on exit')
+    parser.add_argument('-i', '--index', action='store_true', help='')
+    parser.add_argument('-r', '--rainbow', action='store_true', help='')
+    parser.add_argument('-s', '--standby', action='store_true', help='')
+    args = parser.parse_args()
+    
+    RaveModeMachine().main(args)
