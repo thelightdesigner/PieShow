@@ -19,13 +19,15 @@ import numpy as np
 
 class PieShowRenderer:
 
-    def setup(self, img, fps, strip, z2mbulbs, z2mplugs):
+    def setup(self, img, fps, strip, z2mbulbs, z2mplugs, tape_segment_maps):
         self.pixels = img.load()
         self.width, self.height = img.size
         self.strip = strip
         self.z2mbulbs = z2mbulbs
         self.z2mplugs = z2mplugs
         self.fps = fps
+        self.tape_segment_maps = tape_segment_maps
+    #    print(self.tape_segment_maps)
         print('Pixel Count: ', self.width)
         print('Frames: ', self.height)
         print('FPS: ', self.fps)
@@ -48,19 +50,18 @@ class PieShowRenderer:
             return False
 
         y = math.floor(now * self.fps)
-        for x in range(0, self.strip.C1_LEN):
-            (r,g,b) = self.pixels[x,y]
-            c = (0 << 24) | (r << 16) | (g << 8) | b
-            self.strip.set(0, x, c)
-        for x in range(self.strip.C1_LEN, self.strip.C2_LEN + self.strip.C1_LEN):
-            (r,g,b) = self.pixels[x,y]
-            c = (0 << 24) | (r << 16) | (g << 8) | b
-            self.strip.set(1, x - self.strip.C1_LEN, c)
+        
+        # LED Tape
+        for segment in self.tape_segment_maps:
+            for x in range(segment['startColumn'], segment['startColumn'] + segment['pixels']):
+                (r,g,b) = self.pixels[x,y]
+                c = (0 << 24) | (r << 16) | (g << 8) | b
+                self.strip.set(segment['channel'], segment['startPixel'] + x - segment['startColumn'], c)
         
         if (self.framecount > 20):
-#            print("FPS: ", self.framecount / (time.time() - self.startframecount))
-#            print("Time: ", now)
-#            print("Duration: ", self.durationSeconds)
+            print("FPS: ", self.framecount / (time.time() - self.startframecount))
+            print("Time: ", now)
+            print("Duration: ", self.durationSeconds)
             self.framecount = 0
             self.startframecount = time.time()
         self.framecount += 1

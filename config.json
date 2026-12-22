@@ -20,10 +20,11 @@
             ],
             "segments":[
                 {
-                    "name": 0,
-                    "startPixel": 10,
+                    "segment": 0,
+                    "channel": 0,
+                    "startPixel": 0,
                     "startColumn": 0,
-                    "pixels": 10
+                    "pixels": 200
                 }
             ]
         },

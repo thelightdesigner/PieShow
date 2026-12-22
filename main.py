@@ -76,7 +76,7 @@ class RaveModeMachine:
         if len(ledTapeChannels) != 2:
             raise Exception('Must have 2 channels. Count=', len(ledTapeChannels))
             #TODO: Support one channel led tapes
-        self.LED_strip = LEDTape(ledTapeInfo['name'], ledTapeInfo['startColumn'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
+        self.LED_strip = LEDTape(ledTapeInfo['name'], ledTapeChannels[0]['GPIO'], ledTapeChannels[1]['GPIO'], ledTapeChannels[0]['pixels'], ledTapeChannels[1]['pixels'])
 
     def create_MQTT_client(self):
         self.log('Initializing MQTT client')
@@ -87,12 +87,12 @@ class RaveModeMachine:
     def create_Z2M_bulbs(self):
         self.log('Initializing Z2M bulbs')
         for bulbInfo in self.config['devices']['Z2MBulbs']:
-            self.Z2M_bulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['startColumn'], bulbInfo['friendlyName'], bulbInfo['defaultStatePayload'], self.MQTT_client))
+            self.Z2M_bulbs.append(Z2MBulb(bulbInfo['name'], bulbInfo['column'], bulbInfo['friendlyName'], bulbInfo['defaultStatePayload'], self.MQTT_client))
 
     def create_Z2M_plugs(self):
         self.log('Initializing Z2M plugs')
         for plugInfo in self.config['devices']['Z2MPlugs']:
-            self.Z2M_plugs.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], plugInfo['defaultStatePayload'], self.MQTT_client))
+            self.Z2M_plugs.append(Z2MPlug(plugInfo['name'], plugInfo['column'], plugInfo['friendlyName'], plugInfo['defaultStatePayload'], self.MQTT_client))
 
     # IDLE
 
@@ -143,7 +143,7 @@ class RaveModeMachine:
     def create_renderer(self):
         self.log("Instantiating PieShowRenderer...")
         self.renderer = PieShowRenderer()
-        self.renderer.setup(self.selected_map_image, self.selected_map_info["FPS"], self.LED_strip, self.Z2M_bulbs, self.Z2M_plugs)
+        self.renderer.setup(self.selected_map_image, self.selected_map_info["FPS"], self.LED_strip, self.Z2M_bulbs, self.Z2M_plugs, self.config['devices']['LEDTape']['segments'])
 
     #start song
     def create_audio_player(self):
@@ -164,6 +164,10 @@ class RaveModeMachine:
         self.LED_strip.set(0, 20 + self.err_num.value, mRGBW(255,255,255))
         self.LED_strip.show()
     
+    def any_true(self, obj):
+        for v in obj.__dict__.values():
+            if v: return True
+    
 
     # -------------------------STATE METHODS-------------------------
     def state_initialize(self):
@@ -175,7 +179,8 @@ class RaveModeMachine:
         self.create_Z2M_plugs()
         self.load_maps()
         self.select_map(0)
-        if self.cmd_args return PieShowState.DEBUG
+        
+        if self.any_true(self.cmd_args): return PieShowState.DEBUG
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
@@ -235,7 +240,7 @@ class RaveModeMachine:
         return PieShowState.ERROR
         
     def state_debug(self):
-        if self.args.index:
+        if self.cmd_args.index:
             idx = 0
             ch = 0
             while True:
@@ -249,7 +254,6 @@ class RaveModeMachine:
                     idx = 0
                     ch += 1
                 ch = ch % 2
-        
 
     def periodic(self):
         if self.state != self.previous_state: 
@@ -258,22 +262,18 @@ class RaveModeMachine:
         self.estop_button.poll()
 
     # ---------------STATE EXECUTER-------------------
-    def main(self, cmd_args):
+    def main(self):
         while True:
-            try:
-                match self.state:
-                    case PieShowState.INITIALIZE: self.state = self.state_initialize()
-                    case PieShowState.START_IDLE:  self.state = self.state_start_idle()
-                    case PieShowState.UPDATE_IDLE:  self.state = self.state_update_idle()
-                    case PieShowState.START_RAVE:  self.state = self.state_start_rave()
-                    case PieShowState.UPDATE_RAVE:  self.state = self.state_update_rave()
-                    case PieShowState.END_RAVE:  self.state = self.state_end_rave()
-                    case PieShowState.ERROR:  self.state = self.state_error()
-                    case PieShowState.DEBUG:  self.state = self.state_debug()
-                self.periodic()
-            except Error:
-                err_num = PieShowErrorState.NOT_SET
-                self.state = self.state_error()
+            match self.state:
+                case PieShowState.INITIALIZE: self.state = self.state_initialize()
+                case PieShowState.START_IDLE:  self.state = self.state_start_idle()
+                case PieShowState.UPDATE_IDLE:  self.state = self.state_update_idle()
+                case PieShowState.START_RAVE:  self.state = self.state_start_rave()
+                case PieShowState.UPDATE_RAVE:  self.state = self.state_update_rave()
+                case PieShowState.END_RAVE:  self.state = self.state_end_rave()
+                case PieShowState.ERROR:  self.state = self.state_error()
+                case PieShowState.DEBUG:  self.state = self.state_debug()
+            self.periodic()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -283,4 +283,4 @@ if __name__ == "__main__":
     parser.add_argument('-s', '--standby', action='store_true', help='')
     args = parser.parse_args()
     
-    RaveModeMachine().main(args)
+    RaveModeMachine(args).main()

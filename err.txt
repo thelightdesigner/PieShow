@@ -1,0 +1,4 @@
+  File "/home/light/PieShow/main.py", line 178
+    if self.cmd_args return PieShowState.DEBUG
+                     ^^^^^^
+SyntaxError: invalid syntax
