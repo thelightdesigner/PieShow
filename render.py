@@ -9,13 +9,14 @@
 import random
 import colorsys
 import os
-import time
+from time import sleep
 import math
 from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 import argparse
 import sys
 import numpy as np
+import time
 
 class PieShowRenderer:
 
@@ -26,6 +27,7 @@ class PieShowRenderer:
         self.z2mbulbs = z2mbulbs
         self.z2mplugs = z2mplugs
         self.fps = fps
+        self.spf = 1 / fps
         self.tape_segment_maps = tape_segment_maps
     #    print(self.tape_segment_maps)
         print('Pixel Count: ', self.width)
@@ -35,22 +37,31 @@ class PieShowRenderer:
 
         self.durationSeconds = self.height/self.fps
         self.startTimeSeconds = None
-        self.framecount = 0
+        self.frameCount = 0
 
        #TODO add validation for image dimensions
 
     def start(self):
         self.startTimeSeconds = time.time()
-        self.startframecount = time.time()
+        self.startFrameCount = time.time()
+        self.currentFrameIdx = 0
+
 
     def update(self):
         now = time.time() - self.startTimeSeconds
         
-        if (now >= self.durationSeconds):
-            return False
 
-        y = math.floor(now * self.fps)
-        
+        # VSync Implementation: use PID controller to add delay or skip ahead proportional to how behind we are
+        frameDisplayTime = self.currentFrameIdx / self.fps
+        timeNudge = (frameDisplayTime - now) * 0.9
+        if timeNudge > 0:
+            sleep(timeNudge)
+        else:
+            self.currentFrameIdx += math.floor(-1 * timeNudge * self.fps)
+
+        if (self.currentFrameIdx >= self.height):
+            return False
+        y = self.currentFrameIdx
         # LED Tape
         for segment in self.tape_segment_maps:
             for x in range(segment['startColumn'], segment['startColumn'] + segment['pixels']):
@@ -58,13 +69,14 @@ class PieShowRenderer:
                 c = (0 << 24) | (r << 16) | (g << 8) | b
                 self.strip.set(segment['channel'], segment['startPixel'] + x - segment['startColumn'], c)
         
-        if (self.framecount > 20):
-            print("FPS: ", self.framecount / (time.time() - self.startframecount))
+        if (self.frameCount > 20):
+            print("FPS: ", self.frameCount / (time.time() - self.startFrameCount))
             print("Time: ", now)
             print("Duration: ", self.durationSeconds)
-            self.framecount = 0
-            self.startframecount = time.time()
-        self.framecount += 1
+            self.frameCount = 0
+            self.startFrameCount = time.time()
+        self.frameCount += 1
+        self.currentFrameIdx += 1
 
         self.strip.show()
         return True

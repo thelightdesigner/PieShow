@@ -160,7 +160,7 @@ class RaveModeMachine:
     def create_audio_player(self):
         self.log('Starting song...')
         songPath = os.path.join(self.selected_map_path, self.selected_map_info["songFileName"])
-        songCommand = "pw-play " + songPath
+        songCommand = "pw-play '" + songPath + "'"
         audioEnv = os.environ.copy()
         audioEnv["XDG_RUNTIME_DIR"] = "/run/user/1000"
         self.audio_player_process = subprocess.Popen(shlex.split(songCommand), env=audioEnv)
@@ -219,7 +219,7 @@ class RaveModeMachine:
         self.create_renderer()
         self.create_audio_player()
         self.log("Syncing...")
-        sleep(2.25)
+        sleep(2.15)
         self.log("Starting renderer...")
         self.renderer.start()
         return PieShowState.UPDATE_RAVE
@@ -247,7 +247,7 @@ class RaveModeMachine:
         return PieShowState.START_IDLE
 
     def state_error(self):
-        self.log(self.err_num.name)
+        #self.log(self.err_num.name)
         self.display_error_animation()
         if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button.is_pressed() == False: return PieShowState.START_IDLE
         sleep(0.025)
@@ -271,7 +271,20 @@ class RaveModeMachine:
         if self.cmd_args.clear:
             self.LED_strip.setAll(mRGBW(0,0,0))
             self.LED_strip.show()
+        if self.cmd_args.test:
+            while True:
+             #   self.LED_strip.setAll(mRGBW(255,0,0))
+             #   self.LED_strip.show()
+                self.Z2M_bulbs[8].push(True)
+                self.Z2M_bulbs[0].push(False)
+                sleep(0.125)
+            #    self.LED_strip.setAll(mRGBW(0,0,0))
+            #    self.LED_strip.show()
+                self.Z2M_bulbs[8].push(False)
+                self.Z2M_bulbs[0].push(True)
+                sleep(0.125)
         exit()
+
 
     def periodic(self):
         if self.state != self.previous_state: 
@@ -297,8 +310,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument('-c', '--clear', action='store_true', help='clear the display on exit')
     parser.add_argument('-i', '--index', action='store_true', help='')
-    parser.add_argument('-r', '--rainbow', action='store_true', help='')
-    parser.add_argument('-s', '--standby', action='store_true', help='')
+    parser.add_argument('-r', '--test', action='store_true', help='')
     args = parser.parse_args()
     
     RaveModeMachine(args).main()

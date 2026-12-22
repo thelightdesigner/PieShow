@@ -1,7 +1,7 @@
 {
     "name": "TestMap",
     "system": "Skye & August Discrete",
-    "FPS":30,
+    "FPS":32,
     "songFileName":"song.mp3",
     "mapFileName":"map.png"
 }
