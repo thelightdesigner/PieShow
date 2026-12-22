@@ -1,3 +1,71 @@
-gpio 13: led tape 1
-gpio 18: led tape 2
-gpio ??: estop button listener
+gpio 13: led tape  (ch 0)
+gpio 18: led tape  (ch 1)
+
+-----------------------------------------------------------
+CHANNEL 0
+
+segment 0 (len 200)
+start = 0
+end(exclude) = 200
+0 -> 199
+
+end cap 01 (len 18)
+start = 200
+end(exclude) = 218
+
+segment 1 (len 200)
+start = 218
+end(exclude) = 418
+218 -> 417
+
+segment 2 (len 115)
+start = 423
+end(exclude) = 538
+
+end cap 23 (len 15)
+start = 538
+end(exclude) = 553
+
+segment 3 (len 115)
+start = 553
+end(exclude) = 668
+true length of ch 0 (kitchen) = 668
+
+
+
+------------------------------------------------------------
+CHANNEL 1 (idx resets)
+
+segment 4 (len 200)
+start = 5
+end(exclude) = 205
+0 -> 199
+
+end cap 45 (len 16)
+start = 205
+end = 221
+
+segment 5 (len 200)
+start = 221
+end(exclude) = 421
+221 -> 426
+
+segment 6 (len 111) but allow for 115 on the image
+start = 434
+end(exclude) = 545
+
+end cap 67 (len 11)
+start = 545
+end = 556
+
+segment 7 (len 112)
+start = 556
+end(exclude) = 668
+true length of ch 1 (lv room) = 668
+
+--------------------------------
+PieShowImage Format
+[1px] seperator
+[5px] type seperator
+SEG 0       SEG 1       SEG 2       SEG 3       SEG 4       SEG 5       SEG 6       SEG 7       CAP 01     CAP 23     CAP 45     CAP 67     SMART BULBS
+[200px][1px][200px][1px][115px][1px][115px][1px][200px][1px][200px][1px][115px][1px][115px][5px][20px][1px][20px][1px][20px][1px][20px][5px][1px][1px][1px][1px][1px][1px]...
