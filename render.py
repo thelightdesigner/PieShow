@@ -33,19 +33,20 @@ class PieShowRenderer:
 
         self.durationSeconds = self.height/self.fps
         self.startTimeSeconds = None
+        self.framecount = 0
 
        #TODO add validation for image dimensions
 
     def start(self):
         self.startTimeSeconds = time.time()
-
+        self.startframecount = time.time()
 
     def update(self):
         now = time.time() - self.startTimeSeconds
         
         if (now >= self.durationSeconds):
             return False
-            
+
         y = math.floor(now * self.fps)
         for x in range(0, self.strip.C1_LEN):
             (r,g,b) = self.pixels[x,y]
@@ -55,14 +56,16 @@ class PieShowRenderer:
             (r,g,b) = self.pixels[x,y]
             c = (0 << 24) | (r << 16) | (g << 8) | b
             self.strip.set(1, x - self.strip.C1_LEN, c)
+        
+        if (self.framecount > 20):
+#            print("FPS: ", self.framecount / (time.time() - self.startframecount))
+#            print("Time: ", now)
+#            print("Duration: ", self.durationSeconds)
+            self.framecount = 0
+            self.startframecount = time.time()
+        self.framecount += 1
 
-        # efficiency improvements:
-        # 1. remove conditional by using two loops
-        # 2. instantiation of new mRGBW for each pixel for each frame alternatives
-        # 3. consider a timer library to eliminate subtraction
-        # 4. consider better image library
         self.strip.show()
-
         return True
 
 

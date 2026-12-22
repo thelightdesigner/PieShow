@@ -6,6 +6,7 @@ import math
 import argparse
 
 from multi_ws281x import mPixelStrip, mRGBW
+from button import Button
 from PIL import Image
 from ledstrip import LEDTape
 from render import PieShowRenderer
@@ -39,12 +40,14 @@ class PieShowErrorState(Enum):
 class RaveModeMachine:
     def __init__(self):
         self.config = None
+        self.estop_button = None
         self.LED_strip = None
         self.MQTT_client = None
         self.Z2M_bulbs = []
         self.Z2M_plugs = []
         self.renderer = None
         self.map_files = None
+        self.selected_map_idx = None
         self.selected_map_path = None
         self.selected_map_info = None
         self.selected_map_image = None
@@ -61,10 +64,8 @@ class RaveModeMachine:
         with open("config.json", "r") as file:
             self.config = json.load(file)
 
-    def setup_gpio_input_pins(self):
-        self.log('Initializing GPIO')
-        GPIO.setmode(GPIO.BOARD)
-        GPIO.setup(self.config['startRaveListeningPin'], GPIO.IN)
+    def create_estop_button(self):
+        self.estop_button = Button(self.config['startRaveListeningPin'], 10)
 
     def create_LEDTape(self):
         self.log('Initializing LEDTapes')
@@ -92,8 +93,6 @@ class RaveModeMachine:
             self.Z2M_plugs.append(Z2MPlug(plugInfo['name'], plugInfo['startColumn'], plugInfo['friendlyName'], plugInfo['defaultStatePayload'], self.MQTT_client))
 
     # IDLE
-    def estop_button_pressed(self):
-        return GPIO.input(self.config['startRaveListeningPin'])
 
     def display_animated_rainbow(self):
         length = 500
@@ -119,10 +118,12 @@ class RaveModeMachine:
         for plug in self.Z2M_plugs:
             plug.pushState(plug.defaultStatePayload)
  
+    def load_maps(self):
+        self.map_files = os.listdir('maps')
+
     def load_selected_map(self):
         self.log("Loading map...")
-        self.map_files = os.listdir('maps')
-        self.selected_map_path = os.path.join('/home/light/PieShow/maps', self.map_files[1])
+        self.selected_map_path = os.path.join('/home/light/PieShow/maps', self.map_files[self.selected_map_idx])
         
         with open(os.path.join(self.selected_map_path, "info.json"), "r") as file:
             self.selected_map_info = json.load(file)
@@ -131,6 +132,12 @@ class RaveModeMachine:
         if self.selected_map_image.mode != "RGB":
             self.selected_map_image = self.selected_map_image.convert("RGB")
     
+    def select_map(self, idx):
+        self.selected_map_idx = idx
+
+    def num_maps(self):
+        return len(self.map_files)
+
     def create_renderer(self):
         self.log("Instantiating PieShowRenderer...")
         self.renderer = PieShowRenderer()
@@ -159,22 +166,25 @@ class RaveModeMachine:
     # -------------------------STATE METHODS-------------------------
     def state_initialize(self):
         self.load_config()
-        self.setup_gpio_input_pins()
+        self.create_estop_button()
         self.create_LEDTape()
         self.create_MQTT_client()
         self.create_Z2M_bulbs()
         self.create_Z2M_plugs()
+        self.load_maps()
+        self.select_map(0)
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
-        if self.estop_button_pressed():
+        if self.estop_button.is_pressed():
             self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
             return PieShowState.ERROR
         return PieShowState.UPDATE_IDLE
 
     def state_update_idle(self):
-        if self.estop_button_pressed(): return PieShowState.START_RAVE
-        self.display_animated_rainbow()
+        if self.estop_button.is_pressed(): return PieShowState.START_RAVE
+ #       self.display_animated_rainbow()
+        sleep(0.025)
         return PieShowState.UPDATE_IDLE
 
     def state_start_rave(self):
@@ -182,7 +192,7 @@ class RaveModeMachine:
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
         self.disable_all_smart_devices()
-        sleep(0.5)
+        sleep(0.75)
         self.load_selected_map()
         self.create_renderer()
         self.create_audio_player()
@@ -193,9 +203,10 @@ class RaveModeMachine:
         return PieShowState.UPDATE_RAVE
 
     def state_update_rave(self):
-        if self.estop_button_pressed() == False:
+        if self.estop_button.is_pressed() == False:
             return PieShowState.END_RAVE
-        self.renderer.update()
+        if self.renderer.update() == False:
+            return PieShowState.END_RAVE
         return PieShowState.UPDATE_RAVE
 
     def state_end_rave(self):
@@ -204,32 +215,44 @@ class RaveModeMachine:
         self.log('Set tape black')
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
+
+        if self.selected_map_idx < self.num_maps() - 1 and self.estop_button.is_pressed():
+            self.select_map(self.selected_map_idx + 1)
+            return PieShowState.START_RAVE
+
         self.log('Restore smart devices')
         self.default_all_smart_devices()
+        sleep(1.5)
         return PieShowState.START_IDLE
 
     def state_error(self):
         self.log(self.err_num.name)
         self.display_error_animation()
-        if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button_pressed() == False: return PieShowState.START_IDLE
+        if self.err_num == PieShowErrorState.BUTTON_DEPRESSED_ON_START and self.estop_button.is_pressed() == False: return PieShowState.START_IDLE
         return PieShowState.ERROR
+
+    def periodic(self):
+        if self.state != self.previous_state: 
+            self.log('Entered')
+            self.previous_state = self.state
+        self.estop_button.poll()
 
     # ---------------STATE EXECUTER-------------------
     def main(self):
         while True:
-            if self.state != self.previous_state: self.log('Entered')
-            self.previous_state = self.state
-            match self.state:
-                case PieShowState.INITIALIZE: self.state = self.state_initialize()
-                case PieShowState.START_IDLE:  self.state = self.state_start_idle()
-                case PieShowState.UPDATE_IDLE:  self.state = self.state_update_idle()
-                case PieShowState.START_RAVE:  self.state = self.state_start_rave()
-                case PieShowState.UPDATE_RAVE:  self.state = self.state_update_rave()
-                case PieShowState.END_RAVE:  self.state = self.state_end_rave()
-                case PieShowState.ERROR:  self.state = self.state_error()
+            try:
+                match self.state:
+                    case PieShowState.INITIALIZE: self.state = self.state_initialize()
+                    case PieShowState.START_IDLE:  self.state = self.state_start_idle()
+                    case PieShowState.UPDATE_IDLE:  self.state = self.state_update_idle()
+                    case PieShowState.START_RAVE:  self.state = self.state_start_rave()
+                    case PieShowState.UPDATE_RAVE:  self.state = self.state_update_rave()
+                    case PieShowState.END_RAVE:  self.state = self.state_end_rave()
+                    case PieShowState.ERROR:  self.state = self.state_error()
+                self.periodic()
+            except Error:
+                err_num = PieShowErrorState.NOT_SET
+                self.state = self.state_error()
 
 if __name__ == "__main__":
     RaveModeMachine().main()
-
-
-    
