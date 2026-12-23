@@ -68,4 +68,4 @@ PieShowImage Format
 [1px] seperator
 [5px] type seperator
 SEG 0       SEG 1       SEG 2       SEG 3       SEG 4       SEG 5       SEG 6       SEG 7       CAP 01     CAP 23     CAP 45     CAP 67     SMART BULBS
-[200px][1px][200px][1px][115px][1px][115px][1px][200px][1px][200px][1px][115px][1px][115px][5px][20px][1px][20px][1px][20px][1px][20px][5px][1px][1px][1px][1px][1px][1px]...
+[200px][1px][200px][1px][115px][1px][115px][1px][200px][1px][200px][1px][115px][1px][115px][5px][20px][1px][20px][1px][20px][1px][20px][5px][2px][1px][2px][1px][2px][1px]...[1px]

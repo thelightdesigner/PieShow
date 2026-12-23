@@ -210,13 +210,14 @@ class RaveModeMachine:
         return PieShowState.UPDATE_IDLE
 
     def state_start_rave(self):
-        self.ping_sonos()
+      #  self.ping_sonos()
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
-        self.disable_all_smart_devices()
+       # self.disable_all_smart_devices()
         sleep(0.75)
         self.load_selected_map()
         self.create_renderer()
+        exit()
         self.create_audio_player()
         self.log("Syncing...")
         sleep(2.15)

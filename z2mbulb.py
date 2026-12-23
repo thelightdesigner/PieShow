@@ -27,8 +27,5 @@ class Z2MBulb:
     def pushState(self, statePayload):
         topic = "zigbee2mqtt/" + self.friendlyName + "/set"
         self.mqttClient.publish(topic=topic, payload=json.dumps(statePayload))
-        
-        
-
 
 
