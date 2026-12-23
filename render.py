@@ -33,9 +33,8 @@ class PieShowRenderer:
         self.tape_segment_maps = tape_segment_maps
         self.smart_bulb_plan = []
         #self.smart_plug_plan = []
-      #  for bulb in self.z2mbulbs: 
-        bulb = self.z2mbulbs[0]
-        self.smart_bulb_plan.append((bulb, PieIterator(PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels, self.height, self.fps))))
+        for bulb in self.z2mbulbs: 
+            self.smart_bulb_plan.append((bulb, PieIterator(PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels, self.height, self.fps))))
         #PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
         #for plug in self.z2mplugs: 
         #    self.smart_plug_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(self.pixels)))
@@ -107,8 +106,8 @@ class PieShowRenderer:
 
         time_payloads = []
         def current_bulb_color_rgb():
-            for i in reversed(range(0, len(time_payloads))):
-                if time_payloads[i]['rgb'] != (0,0,0): return (r,g,b)
+            for i in reversed(range(len(time_payloads))):
+                if time_payloads[i]['rgb'] != (0,0,0): return time_payloads[i]['rgb']
             return (0,0,0)
 
         def current_bulb_on():
