@@ -34,7 +34,7 @@ class PieShowRenderer:
         #self.smart_plug_plan = []
       #  for bulb in self.z2mbulbs: 
    #         self.smart_bulb_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels)))
-        PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
+#        PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
         #for plug in self.z2mplugs: 
         #    self.smart_plug_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(self.pixels)))
         
