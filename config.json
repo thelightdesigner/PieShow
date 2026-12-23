@@ -99,7 +99,7 @@
             {
                 "name": "KitchenLamp",
                 "friendlyName": "0xb4e8429202e20000",
-                "column": -1,
+                "column": 1360,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2
@@ -108,7 +108,7 @@
             {
                 "name": "Simon",
                 "friendlyName": "0x7cb94c68188e0000",
-                "column": -1,
+                "column": 1368,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -117,7 +117,7 @@
             {
                 "name": "Simone",
                 "friendlyName": "0x7cb94c681e720000",
-                "column": -1,
+                "column": 1370,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -126,7 +126,7 @@
             {
                 "name": "KitchenBoob1A",
                 "friendlyName": "0xb4e84290b7890000",
-                "column": -1,
+                "column": 1364,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -135,7 +135,7 @@
             {
                 "name": "KitchenBoob1B",
                 "friendlyName": "0xb4e842919e230000",
-                "column": -1,
+                "column": 1366,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -144,7 +144,7 @@
             {
                 "name": "KitchenBoob2A",
                 "friendlyName": "0xb4e842920a7a0000",
-                "column": -1,
+                "column": 1374,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -153,7 +153,7 @@
             {
                 "name": "KitchenBoob2B",
                 "friendlyName": "0xb4e8429194f10000",
-                "column": -1,
+                "column": 1376,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -162,7 +162,7 @@
             {
                 "name": "Hall",
                 "friendlyName": "0xb4e84292074e0000",
-                "column": -1,
+                "column": 1362,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
@@ -171,7 +171,7 @@
             {
                 "name": "LivingRoom",
                 "friendlyName": "0xb4e84291fc5f0000",
-                "column": -1,
+                "column": 1372,
                 "defaultStatePayload": {
                     "state": "ON",
                     "transition": 2 
