@@ -192,9 +192,9 @@ class RaveModeMachine:
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
-        if self.estop_button.is_pressed():
-            self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
-            return PieShowState.ERROR
+#        if self.estop_button.is_pressed():
+#            self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
+#            return PieShowState.ERROR
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
         self.log('Loading maps and settings...')

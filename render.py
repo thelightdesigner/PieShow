@@ -8,15 +8,16 @@
 
 import random
 import colorsys
+import math
 import os
 from time import sleep
-import math
 from multi_ws281x import mPixelStrip, mRGBW
 from PIL import Image
 import argparse
 import sys
 import numpy as np
 import time
+from utils import tuple_difference, tuple_norm
 
 class PieShowRenderer:
 
@@ -33,7 +34,7 @@ class PieShowRenderer:
         #self.smart_plug_plan = []
       #  for bulb in self.z2mbulbs: 
    #         self.smart_bulb_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels)))
-        PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels)
+        PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
         #for plug in self.z2mplugs: 
         #    self.smart_plug_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(self.pixels)))
         
@@ -97,29 +98,40 @@ class PieShowRenderer:
         return True
     
     @staticmethod
-    def create_smart_bulb_plan(self, column, image_pixels):
+    def create_smart_bulb_plan(column, image_pixels, numFrames, fps):
+
         time_payloads = []
+        def current_bulb_color_rgb():
+            for i in reversed(range(0, len(time_payloads))):
+                (frame, payload, r, g, b) = time_payloads[i]
+                if (r,g,b) != (0,0,0): return (r,g,b)
+            return (0,0,0)
+
+        def current_bulb_on():
+            if len(time_payloads) == 0: return False
+            (frame, payload, r, g, b) = time_payloads[len(time_payloads) - 1]
+            return tuple_norm((r,g,b)) != 0
         # want data structure: [(time, payload), (time, payload), (time, payload)...] sorted by time
         
         # Start by creating a list of all pixels in the column for this bulb which represent the difference between the current frame and the next frame
         derivative_column_rgb = []
-        for row in range(0, self.height - 1):
-            (r,g,b) = self.pixels[column, row]
-            (next_r, next_g, next_b) = self.pixels[column, row + 1]
-            derivative_column_rgb.append((next_r - r, next_g - g, next_b - b))
+        for row in range(0, numFrames):
+            (r,g,b) = image_pixels[column, row]
+            (last_r, last_g, last_b) = (0,0,0)
+            if (row - 1 >= 0): (last_r, last_g, last_b) = image_pixels[column, row - 1]
+            derivative_column_rgb.append((r - last_r, g - last_g, b - last_b))
+        derivative_column_rgb.append((0,0,0))
+#        for i in range(0, len(derivative_column_rgb)): print(i, ": ", derivative_column_rgb[i])
         
-        print(derivative_column_rgb)
-        exit()
-        
-        (current_delta_r, current_delta_g, current_delta_b) = (None,None,None)
+        (current_delta_r, current_delta_g, current_delta_b) = (0,0,0)
         current_frame_start = None
-        gradient_
+        
         #scan through derivative column to find all segments of constant slope
-        for i in range(0, len(derivative_column_rgb))
-            if current_frame_start != None and derivative_column_rgb[i] != (current_delta_r, current_delta_g, current_delta_b):
+        for i in range(0, len(derivative_column_rgb)):
+            if current_frame_start != None and tuple_norm(tuple_difference(derivative_column_rgb[i], (current_delta_r, current_delta_g, current_delta_b))) > 5:
                 #change detected, now add time payload for the current scan then set all to null
-                
-                (start_r, start_g, start_b) = image_pixels[column, current_frame_start]
+#                print("bulb on: ", current_bulb_on())
+                (start_r, start_g, start_b) = image_pixels[column, current_frame_start - 1]
                 (end_r, end_g, end_b) = image_pixels[column, i - 1]
                 
                 (start_h, start_s, start_v) = colorsys.rgb_to_hsv(start_r / 255, start_g / 255, start_b / 255)
@@ -127,31 +139,27 @@ class PieShowRenderer:
                 start_s *= 100
                 start_v *= 100
                 
-                (end_h, end_s, end_v) = colorsys.rgb_to_hsv(start_r / 255, start_g / 255, start_b / 255)
+                (end_h, end_s, end_v) = colorsys.rgb_to_hsv(end_r / 255, end_g / 255, end_b / 255)
                 end_h *= 360
                 end_s *= 100
                 end_v *= 100
                 
+ #               print((start_h, start_s, start_v), (end_h, end_s, end_v), current_frame_start - 1, i - 1)
                 payload = {}
+                if tuple_norm(tuple_difference((start_r, start_g, start_b),(end_r, end_g, end_b))) > 5:
+                    if end_v == 0 and current_bulb_on(): payload['state'] = "OFF"
+                    elif end_v != 0 and not current_bulb_on(): payload['state'] = "ON"
+                    if end_v != 0 and current_bulb_color_rgb() != (end_r, end_g, end_b):
+                        payload['color'] = {
+                            "hue": end_h,
+                            "saturation": end_s
+                        }
+                        payload['brightness'] = end_v
+                        transition = ((i - 1) - current_frame_start) / fps
+                        if transition != 0: payload['transition'] = transition
                 
-                if (current_frame_start == i - 1):
-                    #instantaneous transition
-                    payload['color'] = {
-                        "hue": end_h
-                        "saturation": end_s
-                    }
-                    payload['brightness'] = end_v
-                else:
-                    payload['color'] = {
-                        "hue": end_h
-                        "saturation": end_s
-                    }
-                    payload['brightness'] = end_v
-                    payload['transition'] = ((i - 1) - current_frame_start) / self.fps
-                    #gradient/long duration constant color: check if start color == end color
-                
-                
-                time_payload.append((current_frame_start, payload))
+                    time_payloads.append((current_frame_start, payload, end_r, end_g, end_b))
+                    print(time_payloads[len(time_payloads) -1])
                 
                 #set current scan to null
                 (current_delta_r, current_delta_g, current_delta_b) = (None,None,None)
@@ -159,9 +167,8 @@ class PieShowRenderer:
                 
             if current_frame_start == None:
                 current_frame_start = i
-                (current_delta_r, current_delta_g, current_delta_b) = derivative_column_rgb[i]
-            
+                (current_delta_r, current_delta_g, current_delta_b) = derivative_column_rgb[current_frame_start]
+        
         return time_payloads
-    
 
 
