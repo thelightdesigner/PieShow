@@ -18,6 +18,7 @@ import sys
 import numpy as np
 import time
 from utils import tuple_difference, tuple_norm
+from iterator import PieIterator
 
 class PieShowRenderer:
 
@@ -33,11 +34,12 @@ class PieShowRenderer:
         self.smart_bulb_plan = []
         #self.smart_plug_plan = []
       #  for bulb in self.z2mbulbs: 
-   #         self.smart_bulb_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels)))
-#        PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
+        bulb = self.z2mbulbs[0]
+        self.smart_bulb_plan.append((bulb, PieIterator(PieShowRenderer.create_smart_bulb_plan(bulb.startColumn, self.pixels, self.height, self.fps))))
+        #PieShowRenderer.create_smart_bulb_plan(self.z2mbulbs[0].startColumn, self.pixels, self.height, self.fps)
         #for plug in self.z2mplugs: 
         #    self.smart_plug_plan.append((bulb, PieShowRenderer.create_smart_bulb_plan(self.pixels)))
-        
+        print(self.smart_bulb_plan)
     #    print(self.tape_segment_maps)
         print('Pixel Count: ', self.width)
         print('Frames: ', self.height)
@@ -87,8 +89,11 @@ class PieShowRenderer:
             
         # Smart Bulbs
         # if its time, get the next smartbulbpayload and push it
-        
-        
+        for (bulb,plan_iterator) in self.smart_bulb_plan:
+            while (plan_iterator.has_next() and plan_iterator.peak_next()['frame_idx'] <= self.currentFrameIdx):
+                plan = plan_iterator.next()
+                bulb.pushState(plan['payload'])
+                print('pushing ', plan['payload'])
         
         
         self.frameCount += 1
@@ -103,14 +108,12 @@ class PieShowRenderer:
         time_payloads = []
         def current_bulb_color_rgb():
             for i in reversed(range(0, len(time_payloads))):
-                (frame, payload, r, g, b) = time_payloads[i]
-                if (r,g,b) != (0,0,0): return (r,g,b)
+                if time_payloads[i]['rgb'] != (0,0,0): return (r,g,b)
             return (0,0,0)
 
         def current_bulb_on():
             if len(time_payloads) == 0: return False
-            (frame, payload, r, g, b) = time_payloads[len(time_payloads) - 1]
-            return tuple_norm((r,g,b)) != 0
+            return tuple_norm(time_payloads[len(time_payloads) - 1]['rgb']) != 0
         # want data structure: [(time, payload), (time, payload), (time, payload)...] sorted by time
         
         # Start by creating a list of all pixels in the column for this bulb which represent the difference between the current frame and the next frame
@@ -130,15 +133,10 @@ class PieShowRenderer:
         for i in range(0, len(derivative_column_rgb)):
             if current_frame_start != None and tuple_norm(tuple_difference(derivative_column_rgb[i], (current_delta_r, current_delta_g, current_delta_b))) > 5:
                 #change detected, now add time payload for the current scan then set all to null
-#                print("bulb on: ", current_bulb_on())
                 (start_r, start_g, start_b) = image_pixels[column, current_frame_start - 1]
+
+#                print("bulb on: ", current_bulb_on())
                 (end_r, end_g, end_b) = image_pixels[column, i - 1]
-                
-                (start_h, start_s, start_v) = colorsys.rgb_to_hsv(start_r / 255, start_g / 255, start_b / 255)
-                start_h *= 360
-                start_s *= 100
-                start_v *= 100
-                
                 (end_h, end_s, end_v) = colorsys.rgb_to_hsv(end_r / 255, end_g / 255, end_b / 255)
                 end_h *= 360
                 end_s *= 100
@@ -158,7 +156,11 @@ class PieShowRenderer:
                         transition = ((i - 1) - current_frame_start) / fps
                         if transition != 0: payload['transition'] = transition
                 
-                    time_payloads.append((current_frame_start, payload, end_r, end_g, end_b))
+                    time_payloads.append({
+                        "frame_idx": current_frame_start, 
+                        "payload": payload, 
+                        "rgb": (end_r, end_g, end_b)
+                    })
                     print(time_payloads[len(time_payloads) -1])
                 
                 #set current scan to null

@@ -110,7 +110,7 @@ class RaveModeMachine:
         length = 500
         speed = 20
         idx = math.floor((time.time() % (length / speed)) * speed)
-        self.LED_strip.setAllRainbow(idx, 500,10)
+        self.LED_strip.setAllRainbow(idx, length,10)
         self.LED_strip.show()
 
     # RAVE MODE
@@ -192,9 +192,9 @@ class RaveModeMachine:
         return PieShowState.START_IDLE
 
     def state_start_idle(self):
-        if self.estop_button.is_pressed():
-            self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
-            return PieShowState.ERROR
+#        if self.estop_button.is_pressed():
+#            self.err_num = PieShowErrorState.BUTTON_DEPRESSED_ON_START
+#            return PieShowState.ERROR
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
         self.log('Loading maps and settings...')
@@ -206,20 +206,20 @@ class RaveModeMachine:
     def state_update_idle(self):
         if self.estop_button.is_pressed(): return PieShowState.START_RAVE
         if self.settings['idlePattern'] == "RAINBOW": self.display_animated_rainbow()
-        sleep(0.025)
+        sleep(0.055)
         return PieShowState.UPDATE_IDLE
 
     def state_start_rave(self):
-        self.ping_sonos()
+#        self.ping_sonos()
         self.LED_strip.setAll(mRGBW(0,0,0))
         self.LED_strip.show()
         self.disable_all_smart_devices()
         sleep(0.75)
         self.load_selected_map()
         self.create_renderer()
-        self.create_audio_player()
-        self.log("Syncing...")
-        sleep(2.15)
+ #       self.create_audio_player()
+   #     self.log("Syncing...")
+  #      sleep(2.15)
         self.log("Starting renderer...")
         self.renderer.start()
         return PieShowState.UPDATE_RAVE
