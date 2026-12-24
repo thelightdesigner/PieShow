@@ -130,7 +130,7 @@ class PieShowRenderer:
         
         #scan through derivative column to find all segments of constant slope
         for i in range(0, len(derivative_column_rgb)):
-            if current_frame_start != None and tuple_norm(tuple_difference(derivative_column_rgb[i], (current_delta_r, current_delta_g, current_delta_b))) > 2:
+            if current_frame_start != None and tuple_norm(tuple_difference(derivative_column_rgb[i], (current_delta_r, current_delta_g, current_delta_b))) > 5:
                 #change detected, now add time payload for the current scan then set all to null
                 (start_r, start_g, start_b) = image_pixels[column, current_frame_start - 1]
 
@@ -144,16 +144,16 @@ class PieShowRenderer:
  #               print((start_h, start_s, start_v), (end_h, end_s, end_v), current_frame_start - 1, i - 1)
                 payload = {}
                 if tuple_norm(tuple_difference((start_r, start_g, start_b),(end_r, end_g, end_b))) > 5:
-                    if end_v == 0 and current_bulb_on(): payload['state'] = "OFF"
-                    elif end_v != 0 and tuple_norm(tuple_difference(current_bulb_color_rgb(), (end_r, end_g, end_b))) > 5:
+                    if end_v <= 5 and current_bulb_on(): payload['state'] = "OFF"
+                    elif end_v > 5 and tuple_norm(tuple_difference(current_bulb_color_rgb(), (end_r, end_g, end_b))) > 5:
                         payload['color'] = {
                             "hue": end_h,
                             "saturation": end_s
                         }
                         payload['brightness'] = max(2, round(end_v))
-                        transition = ((i - 1) - current_frame_start) / fps
-                        if transition > 0.5: payload['transition'] = transition - 0.25
-                    elif end_v != 0 and not current_bulb_on(): payload['state'] = "ON"
+                    elif end_v > 5 and not current_bulb_on(): payload['state'] = "ON"
+                    transition = ((i - 1) - current_frame_start) / fps
+                    if transition > 0.5: payload['transition'] = transition - 0.25
                 
                     time_payloads.append({
                         "frame_idx": current_frame_start, 
