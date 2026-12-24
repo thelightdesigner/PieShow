@@ -107,12 +107,12 @@ class PieShowRenderer:
         time_payloads = []
         def current_bulb_color_rgb():
             for i in reversed(range(len(time_payloads))):
-                if time_payloads[i]['rgb'] != (0,0,0): return time_payloads[i]['rgb']
+                if time_payloads[i]['rgb'] >= (5,5,5): return time_payloads[i]['rgb']
             return (0,0,0)
 
         def current_bulb_on():
             if len(time_payloads) == 0: return False
-            return tuple_norm(time_payloads[len(time_payloads) - 1]['rgb']) != 0
+            return time_payloads[len(time_payloads) - 1]['rgb'] >= (5,5,5)
         # want data structure: [(time, payload), (time, payload), (time, payload)...] sorted by time
         
         # Start by creating a list of all pixels in the column for this bulb which represent the difference between the current frame and the next frame
@@ -143,7 +143,11 @@ class PieShowRenderer:
                 
  #               print((start_h, start_s, start_v), (end_h, end_s, end_v), current_frame_start - 1, i - 1)
                 payload = {}
-                if tuple_norm(tuple_difference((start_r, start_g, start_b),(end_r, end_g, end_b))) > 5:
+
+                #conditions for plan addition
+                change_in_derivative = tuple_norm(tuple_difference((start_r, start_g, start_b),(end_r, end_g, end_b))) > 5
+#                change_from_current_bulb_color = tuple_norm(tuple_difference((end_r, end_g, end_b), current_bulb_color_rgb())) > 5
+                if change_in_derivative: #and change_from_current_bulb_color:
                     if end_v <= 5 and current_bulb_on(): payload['state'] = "OFF"
                     elif end_v > 5 and tuple_norm(tuple_difference(current_bulb_color_rgb(), (end_r, end_g, end_b))) > 5:
                         payload['color'] = {
@@ -154,13 +158,14 @@ class PieShowRenderer:
                     elif end_v > 5 and not current_bulb_on(): payload['state'] = "ON"
                     transition = ((i - 1) - current_frame_start) / fps
                     if transition > 0.5: payload['transition'] = transition - 0.25
-                
-                    time_payloads.append({
-                        "frame_idx": current_frame_start, 
-                        "payload": payload, 
-                        "rgb": (end_r, end_g, end_b)
-                    })
-                    print(time_payloads[len(time_payloads) -1])
+                    
+                    if len(payload.keys()) > 0:
+                        time_payloads.append({
+                            "frame_idx": current_frame_start, 
+                            "payload": payload, 
+                            "rgb": (end_r, end_g, end_b)
+                        })
+                        print(time_payloads[len(time_payloads) -1])
                 
                 #set current scan to null
                 (current_delta_r, current_delta_g, current_delta_b) = (None,None,None)
